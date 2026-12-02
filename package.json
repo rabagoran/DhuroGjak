@@ -8,6 +8,8 @@
     "start": "npm --prefix aplikacioni run start",
     "test": "npm --prefix aplikacioni test",
     "lint": "npm --prefix aplikacioni run lint",
-    "db:setup": "npm --prefix aplikacioni run db:setup"
+    "db:setup": "npm --prefix aplikacioni run db:setup",
+    "db:prezantimi": "npm --prefix aplikacioni run db:prezantimi",
+    "db:prezantimi:fshi": "npm --prefix aplikacioni run db:prezantimi:fshi"
   }
 }

@@ -454,7 +454,7 @@ const sq = {
   njoftim: {
     kerkese_e_re: (p: { urgjente: boolean; grupi: string; spitali: string; dozat: string; afati: string }) => ({
       titulli: `Nevojitet gjak ${p.grupi}`,
-      teksti: `${p.urgjente ? "URGJENTE: " : ""}nevojitet gjak ${p.grupi} në ${p.spitali}, ${p.dozat}, ${p.afati}.`,
+      teksti: `${p.urgjente ? "URGJENTE: " : ""}Nevojitet gjak ${p.grupi} në ${p.spitali}, ${p.dozat}, ${p.afati}.`,
     }),
     dhurues_vjen: (p: { emri: string; grupi: string; spitali: string; n: number; dozat: number }) => ({
       titulli: `${p.n} nga ${p.dozat} dhurues të konfirmuar`,

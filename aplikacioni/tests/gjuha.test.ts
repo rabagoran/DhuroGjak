@@ -59,6 +59,6 @@ test("arsyet dhe distinktivat kanë emra në të dyja gjuhët", () => {
 
 test("njoftimet ndërtohen në gjuhën e lexuesit", () => {
   const p = { urgjente: true, grupi: "O-", spitali: "X", dozat: "2", afati: "t" };
-  assert.match(sq.njoftim.kerkese_e_re(p).teksti, /^URGJENTE: nevojitet gjak O-/);
+  assert.match(sq.njoftim.kerkese_e_re(p).teksti, /^URGJENTE: Nevojitet gjak O-/);
   assert.match(en.njoftim.kerkese_e_re(p).teksti, /^URGENT: O- blood needed/);
 });

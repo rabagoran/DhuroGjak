@@ -90,6 +90,8 @@ npm run db:setup                # krijon tabelat në Neon
 npm run dev                     # http://localhost:3000
 ```
 
+**Të dhëna për prezantim:** `npm run db:prezantimi` krijon dhurues, staf spitali, 6 kërkesa aktive, 3 në pritje të verifikimit dhe 2 të përfunduara, dhe e bën administrator llogarinë `ADMIN_EMAIL` (parazgjedhur: rabagoran9@gmail.com). Llogaritë janë në domenin e rezervuar `@dhurogjak.test` dhe nuk kanë fjalëkalim. Afatet llogariten nga momenti i ekzekutimit, prandaj ekzekutoje sërish në mëngjesin e prezantimit. Për t’i hequr: `npm run db:prezantimi:fshi`.
+
 `npm run dev` punon edhe nga rrënja e projektit (`blood donation/`), sepse `package.json` i rrënjës e kalon te `aplikacioni/`.
 
 1. **Neon:** krijo projekt → kopjo connection string te `DATABASE_URL` → ekzekuto `npm run db:setup` (ose `aplikacioni/schema-plote.sql` në SQL Editor). Skema nuk ka të dhëna demo.
