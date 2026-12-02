@@ -25,6 +25,8 @@ export default function LiveRifreskim({ url, intervali = 5000 }: { url: string; 
       try {
         const r = await fetch(url, { cache: "no-store" });
         if (!r.ok) throw new Error(String(r.status));
+        // Service worker-i kthen kopjen e ruajtur kur serveri s’arrihet: kjo s’është “live”.
+        if (r.headers.get("x-dhurogjak-source") === "cache") throw new Error("kopje");
         const teksti = await r.text();
         if (!aktiv) return;
         if (iFundit.current !== null && iFundit.current !== teksti) router.refresh();

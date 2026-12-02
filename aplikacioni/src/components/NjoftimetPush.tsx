@@ -66,7 +66,7 @@ export default function NjoftimetPush() {
 
   return (
     <section className="card stack" aria-labelledby="push-titulli">
-      <h2 id="push-titulli">🔔 Njoftimet në telefon</h2>
+      <h2 id="push-titulli">Njoftimet në telefon</h2>
       {gjendja === "pambeshtetur" && <p className="muted">Ky shfletues nuk i mbështet njoftimet push. Në iPhone: shto DhuroGjak në ekranin kryesor (Share → Add to Home Screen) dhe hape prej andej. Njoftimet në aplikacion (🔔 lart) punojnë gjithsesi.</p>}
       {gjendja === "pa-celes" && <p className="muted">Push nuk është konfiguruar në server (mungojnë çelësat VAPID). Njoftimet në aplikacion punojnë.</p>}
       {gjendja === "refuzuar" && <p className="muted">Njoftimet janë bllokuar në cilësimet e shfletuesit. Për t’i lejuar: ikona 🔒 pranë adresës → Notifications → Allow.</p>}

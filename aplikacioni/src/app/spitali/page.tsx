@@ -74,7 +74,7 @@ export default async function PaneliISpitalit({ searchParams }: { searchParams: 
     <main className="stack">
       <div className="page-head">
         <div>
-          <h1>🏥 Paneli i spitalit</h1>
+          <h1>Paneli i spitalit</h1>
           <p className="muted">{spitali}</p>
           <LiveRifreskim url="/api/spitali/gjendja" intervali={15000} />
         </div>
@@ -92,7 +92,7 @@ export default async function PaneliISpitalit({ searchParams }: { searchParams: 
 
       {te.teRaportuara.length > 0 && (
         <section className="stack" aria-labelledby="raportuara">
-          <h2 id="raportuara">⚠️ Të raportuara ({te.teRaportuara.length})</h2>
+          <h2 id="raportuara">Të raportuara ({te.teRaportuara.length})</h2>
           {te.teRaportuara.map((k) => <Karta key={k.id} k={k}><VeprimetEStafit id={k.id} lloji="raportim" /></Karta>)}
         </section>
       )}

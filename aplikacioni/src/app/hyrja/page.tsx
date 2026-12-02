@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
-import { ofruesitAktive } from "@/lib/auth";
-import { ButonatEHyrjes } from "@/components/Hyrja";
+import { FormaHyrjes } from "@/components/Hyrja";
+import { kthimiISigurt } from "@/lib/kthimi";
 
 export const metadata: Metadata = { title: "Hyrja" };
 
-export default async function HyrjaFaqe({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string }> }) {
-  const { callbackUrl, error } = await searchParams;
-  // Lejo vetëm kthim brenda aplikacionit (jo URL të jashtme).
-  const kthehu = callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/profili";
+const MESAZHET: Record<string, string> = {
+  fjalekalimi: "Fjalëkalimi u ndryshua. Hyr me fjalëkalimin e ri.",
+  regjistruar: "Llogaria u krijua. Hyr me email-in dhe fjalëkalimin.",
+};
+
+export default async function HyrjaFaqe({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; m?: string }> }) {
+  const { callbackUrl, m } = await searchParams;
   return (
-    <main>
-      <section className="card stack">
-        <h1>Hyr në DhuroGjak</h1>
-        <p className="muted">Lista e kërkesave është publike. Hyrja nevojitet për t’u regjistruar si dhurues, për të postuar kërkesë ose për të shtypur “Do të shkoj”.</p>
-        {error && <p className="alert alert-error" role="alert">Hyrja nuk u krye. Provo përsëri.</p>}
-        <ButonatEHyrjes ofruesit={ofruesitAktive} kthehu={kthehu} />
-        <p className="small muted">Nuk ruajmë fjalëkalime. Identiteti vërtetohet nga ofruesi që zgjedh.</p>
+    <main className="narrow">
+      <section className="card stack auth-card">
+        <div>
+          <h1>Hyr në llogari</h1>
+          <p className="muted">Lista e kërkesave është publike. Llogaria nevojitet për t’u regjistruar si dhurues, për të postuar kërkesë ose për të konfirmuar pjesëmarrjen.</p>
+        </div>
+        <FormaHyrjes kthehu={kthimiISigurt(callbackUrl)} mesazh={m ? MESAZHET[m] : undefined} />
       </section>
     </main>
   );

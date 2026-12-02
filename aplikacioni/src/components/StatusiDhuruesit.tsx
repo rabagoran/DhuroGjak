@@ -30,7 +30,7 @@ export default function StatusiDhuruesit({ p }: { p: Perdorues }) {
       <p className="small muted">* Një dhurim mund të ndihmojë deri në 3 pacientë.</p>
 
       <section className="card stack">
-        <h2>🏅 Distinktivat</h2>
+        <h2>Distinktivat</h2>
         <div className="badges">
           {DISTINKTIVAT.map((d) => (
             <div key={d.kodi} className={`badge${fituar.has(d.kodi) ? "" : " locked"}`} aria-label={`${d.emri}${fituar.has(d.kodi) ? " (fituar)" : " (i kyçur)"}`}>

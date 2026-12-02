@@ -38,7 +38,7 @@ export default async function NjoftimetFaqe() {
     <main className="stack">
       <div className="page-head">
         <div>
-          <h1>🔔 Njoftimet</h1>
+          <h1>Njoftimet</h1>
           <p className="muted">{palexuara ? `${palexuara} të palexuara` : "Të gjitha të lexuara"}</p>
         </div>
         {palexuara > 0 && (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import KartaKerkeses from "@/components/KartaKerkeses";
 import GabimDB from "@/components/GabimDB";
 import LiveRifreskim from "@/components/LiveRifreskim";
+import { IkonaPika } from "@/components/Ikonat";
 import { lexoKerkesat, type Kerkese } from "@/lib/kerkesat";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function Home() {
         <Link className="btn btn-small" href="/kerkesa/e-re">+ Posto kërkesë</Link>
       </div>
       {kerkesat.length === 0 ? (
-        <div className="card empty"><p className="big-emoji">🩸</p><p>Nuk ka kërkesa aktive për momentin.</p></div>
+        <div className="card empty"><IkonaPika className="empty-icon" /><p>Nuk ka kërkesa aktive për momentin.</p></div>
       ) : (
         <div className="stack">
           {kerkesat.map((k) => <KartaKerkeses key={k.id} kerkesa={k} />)}

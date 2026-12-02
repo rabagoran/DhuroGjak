@@ -1,0 +1,13 @@
+{
+  "name": "dhurogjak-root",
+  "private": true,
+  "description": "Komandat nga rrënja e projektit; aplikacioni është te aplikacioni/.",
+  "scripts": {
+    "dev": "npm --prefix aplikacioni run dev",
+    "build": "npm --prefix aplikacioni run build",
+    "start": "npm --prefix aplikacioni run start",
+    "test": "npm --prefix aplikacioni test",
+    "lint": "npm --prefix aplikacioni run lint",
+    "db:setup": "npm --prefix aplikacioni run db:setup"
+  }
+}

@@ -4,9 +4,8 @@ import { perdoruesiIm, profiliIPlote, type Perdorues } from "@/lib/lejet";
 import { pjesemarrjetEMia, type PjesemarrjaIme } from "@/lib/pergjigjet";
 import { numriNePritje } from "@/lib/spitali";
 import { gjejSpitalin } from "@/lib/spitalet";
-import { ofruesitAktive } from "@/lib/auth";
 import { formatoAfatin } from "@/lib/format";
-import { ButonatEHyrjes, ButoniDalja } from "@/components/Hyrja";
+import { LidhjetEHyrjes, ButoniDalja, FormaFjalekalimit } from "@/components/Hyrja";
 import FormaProfilit from "@/components/FormaProfilit";
 import StatusiDhuruesit from "@/components/StatusiDhuruesit";
 import NjoftimetPush from "@/components/NjoftimetPush";
@@ -32,7 +31,7 @@ export default async function Profili() {
         <section className="card stack">
           <h1>Bëhu dhurues</h1>
           <p>Regjistrohu një herë dhe do të njoftohesh vetëm kur dikush afër teje ka nevojë për grupin tënd — dhe vetëm kur lejohesh të dhurosh.</p>
-          <ButonatEHyrjes ofruesit={ofruesitAktive} />
+          <LidhjetEHyrjes />
         </section>
       </main>
     );
@@ -50,7 +49,7 @@ export default async function Profili() {
 
       {(p.roli === "spital" || p.roli === "admin") && (
         <Link href="/spitali" className="card notif unread">
-          <h2>🏥 Paneli i spitalit</h2>
+          <h2>Paneli i spitalit</h2>
           <p className="muted small">
             {p.roli === "spital" ? gjejSpitalin(p.spitali_id)?.emri : "Administrator"} ·{" "}
             {nePritje > 0 ? `${nePritje} kërkesa presin verifikimin` : "asnjë kërkesë në pritje"}
@@ -76,8 +75,9 @@ export default async function Profili() {
 
       <FormaProfilit p={p} />
       <NjoftimetPush />
+      <FormaFjalekalimit />
       <p className="small muted">Kërkesat që ke postuar i gjen te <Link href="/kerkesa/e-mia">Kërkesat e mia</Link>.</p>
-      <p className="small muted">ID e llogarisë: <code>{p.id}</code> (i duhet administratorit nëse punon në spital dhe kërkon qasje në panel).</p>
+      <p className="small muted">Llogaria: {p.email} · ID: <code>{p.id}</code> (i duhet administratorit nëse punon në spital dhe kërkon qasje në panel).</p>
     </main>
   );
 }

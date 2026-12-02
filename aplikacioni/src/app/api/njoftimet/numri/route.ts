@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { perdoruesiIm } from "@/lib/lejet";
 import { numriPalexuar } from "@/lib/njoftimet";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +9,8 @@ const pa = { "Cache-Control": "no-store" };
 export async function GET() {
   let id: string | undefined;
   try {
-    id = (await getServerSession(authOptions))?.user?.id;
+    // perdoruesiIm kontrollon edhe versionin e sesionit (pas ndryshimit të fjalëkalimit).
+    id = (await perdoruesiIm())?.id;
   } catch {
     // Java 13: pa NEXTAUTH_SECRET sesioni hedh gabim → mos kthe 500, thjesht “pa hyrje”.
     return Response.json({ hyre: false, numri: 0 }, { headers: pa });

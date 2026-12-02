@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { perdoruesiIm, type Perdorues } from "@/lib/lejet";
-import { ofruesitAktive } from "@/lib/auth";
-import { ButonatEHyrjes } from "@/components/Hyrja";
+import { LidhjetEHyrjes } from "@/components/Hyrja";
 import FormaKerkeses from "@/components/FormaKerkeses";
 import GabimDB from "@/components/GabimDB";
 
@@ -27,7 +26,7 @@ export default async function KerkeseERe() {
       ) : (
         <section className="card stack">
           <p>Për të shmangur kërkesat e rreme, postimi kërkon hyrje.</p>
-          <ButonatEHyrjes ofruesit={ofruesitAktive} kthehu="/kerkesa/e-re" />
+          <LidhjetEHyrjes kthehu="/kerkesa/e-re" />
         </section>
       )}
     </main>

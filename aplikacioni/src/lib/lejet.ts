@@ -18,22 +18,25 @@ export type Perdorues = {
   roli: Roli;
   /** Vetëm për rolin "spital": spitali ku punon stafi. */
   spitali_id: string | null;
+  email: string | null;
 };
 
-const ID_VALIDE = /^(github|google):[A-Za-z0-9_-]{1,64}$/;
+const ID_VALIDE = /^u_[0-9a-f-]{36}$/;
 
-/** Lexon sesionin dhe siguron që përdoruesi ekziston në Neon. null = nuk ka hyrë. */
+/**
+ * Lexon sesionin dhe përdoruesin nga Neon. null = nuk ka hyrë.
+ * Sesioni pranohet vetëm nëse versioni i tij përputhet me atë në databazë:
+ * pas ndryshimit të fjalëkalimit, sesionet e vjetra (p.sh. në një telefon të humbur) nuk vlejnë më.
+ */
 export async function perdoruesiIm(): Promise<Perdorues | null> {
   const session = await getServerSession(authOptions);
   const id = session?.user?.id;
   if (!id || !ID_VALIDE.test(id)) return null;
   const sql = getSql();
-  const emri = (session.user.name ?? "Dhurues").slice(0, 80);
-  await sql`INSERT INTO perdoruesit (id, emri) VALUES (${id}, ${emri}) ON CONFLICT (id) DO NOTHING`;
   const rows = await sql`
     SELECT id, emri, telefoni, qyteti, gjinia, grupi, to_char(dhurimi_fundit, 'YYYY-MM-DD') AS dhurimi_fundit,
-           njoftimet, dhurime, roli, spitali_id
-    FROM perdoruesit WHERE id = ${id}`;
+           njoftimet, dhurime, roli, spitali_id, email
+    FROM perdoruesit WHERE id = ${id} AND versioni_sesionit = ${session.user.sv ?? 1}`;
   return (rows[0] as Perdorues | undefined) ?? null;
 }
 

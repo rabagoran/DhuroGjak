@@ -13,7 +13,7 @@ PWA (Progressive Web App) që lidh pacientët që kanë nevojë urgjente për gj
 5. Dhuruesi shtyp **“Do të shkoj”** → kërkuesi sheh “**1 nga 2 dhurues u gjet ✅**” (live, çdo 5 s).
 6. Kërkuesi ose stafi i spitalit **konfirmon dhurimin** → kur mbushen dozat kërkesa bëhet “Përfunduar”; dhuruesi **bllokohet automatikisht** 3–4 muaj.
 
-Ekstra: 🏅 distinktivat (Dhuruesi i parë, Dhurues i rregullt, Hero, Legjendë) · 📍 qendrat e transfuzionit sipas distancës · 📅 kujtuesi “Tani mund të dhuroni përsëri!” · 📊 statistikat “Këtë muaj u ndihmuan X pacientë” · 📴 lexim offline.
+Ekstra: 🏅 distinktivat (Dhuruesi i parë, Dhurues i rregullt, Hero, Legjendë) · 📍 qendrat e transfuzionit sipas distancës · 📅 kujtuesi “Tani mund të dhuroni përsëri!” · 📊 statistikat “Këtë muaj u ndihmuan X pacientë” · 📴 punon offline (kopja e fundit e çdo faqeje + njoftimi “Jeni offline / Jeni përsëri online”).
 
 **Pa pagesa.** Dhurimi i gjakut është vullnetar dhe falas (OBSH). Aplikacioni refuzon kërkesat që përmendin pagesë.
 
@@ -29,10 +29,10 @@ Ekstra: 🏅 distinktivat (Dhuruesi i parë, Dhurues i rregullt, Hero, Legjendë
 - Stafi i një spitali **nuk** mund të verifikojë kërkesat e një spitali tjetër (kontrolli është në SQL).
 - **Raporto kërkesën:** pas 3 raportimeve kërkesa pezullohet (fshihet nga lista, “Do të shkoj” bllokohet) derisa ta shqyrtojë spitali.
 
-**Administratori i parë** caktohet një herë në Neon SQL Editor (ID-në e gjen te Profili):
+**Administratori i parë** caktohet një herë në Neon SQL Editor, me email-in e llogarisë tënde:
 
 ```sql
-UPDATE perdoruesit SET roli = 'admin' WHERE id = 'github:ID-JOTE';
+UPDATE perdoruesit SET roli = 'admin' WHERE email = 'emaili-yt@shembull.com';
 ```
 
 Pastaj stafin e spitaleve e cakton nga faqja **/admin**. Jepja rolin vetëm pasi ta kesh verifikuar personin me spitalin.
@@ -43,11 +43,11 @@ Pastaj stafin e spitaleve e cakton nga faqja **/admin**. Jepja rolin vetëm pasi
 |---|---|
 | Frontend + server | Next.js 16 (App Router), React 19, TypeScript, CSS |
 | Databaza | PostgreSQL në **Neon** (`@neondatabase/serverless`) |
-| Hyrja | NextAuth + GitHub (Google opsional) |
+| Hyrja | Llogari me email + fjalëkalim (NextAuth Credentials, hash scrypt, sesion JWT) |
 | PWA | `manifest.ts`, `public/sw.js`, `public/offline.html` |
 | Njoftimet | Tabela `njoftimet` + Web Push (`web-push`, VAPID) |
 | Publikimi | **Vercel** (+ Vercel Cron për kujtuesit) |
-| Testet / CI | `node --test` (28 teste), ESLint, GitHub Actions |
+| Testet / CI | `node --test` (32 teste), ESLint, GitHub Actions |
 
 ## Struktura
 
@@ -76,11 +76,14 @@ Kërkon **Node.js 24** dhe një databazë **Neon** falas.
 cd aplikacioni
 npm install
 cp .env.example .env.local      # plotëso vlerat (shih më poshtë)
+npm run db:setup                # krijon tabelat në Neon
 npm run dev                     # http://localhost:3000
 ```
 
+`npm run dev` punon edhe nga rrënja e projektit (`blood donation/`), sepse `package.json` i rrënjës e kalon te `aplikacioni/`.
+
 1. **Neon:** krijo projekt → kopjo connection string te `DATABASE_URL` → ekzekuto `npm run db:setup` (ose `aplikacioni/schema-plote.sql` në SQL Editor). Skema nuk ka të dhëna demo.
-2. **GitHub OAuth:** github.com → Settings → Developer settings → OAuth Apps → New. Callback: `http://localhost:3000/api/auth/callback/github`. Vendos `GITHUB_ID`, `GITHUB_SECRET`, `NEXTAUTH_SECRET` (`npx auth secret` ose `openssl rand -base64 32`), `NEXTAUTH_URL=http://localhost:3000`.
+2. **Hyrja:** vendos `NEXTAUTH_SECRET` (`npx auth secret` ose `openssl rand -base64 32`) dhe `NEXTAUTH_URL=http://localhost:3000`. Llogaritë krijohen te **/regjistrohu** (email + fjalëkalim); nuk nevojitet GitHub ose Google.
 3. **Push (opsional):** `npx web-push generate-vapid-keys` → `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
 
 `.env.local` **nuk** hyn në git. Asnjë sekret nuk është në repository.
@@ -90,7 +93,7 @@ npm run dev                     # http://localhost:3000
 ## Komandat
 
 ```bash
-npm test         # 28 teste automatike
+npm test         # 32 teste automatike
 npm run lint     # ESLint
 npm run build    # build production
 ```
@@ -100,9 +103,8 @@ npm run build    # build production
 1. Bëj push repository-n në GitHub.
 2. vercel.com → **Add New → Project** → zgjidh repository-n → **Root Directory: `aplikacioni`**.
 3. **Storage → Neon** (ose vendos `DATABASE_URL` vetë) dhe ekzekuto `schema-plote.sql`.
-4. **Settings → Environment Variables:** `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL=https://<projekti>.vercel.app`, `GITHUB_ID`, `GITHUB_SECRET`, (opsionale) VAPID dhe `CRON_SECRET`.
-5. Krijo një OAuth App të dytë në GitHub me callback `https://<projekti>.vercel.app/api/auth/callback/github`.
-6. **Deploy.** Çdo push në `main` publikohet automatikisht (CD).
+4. **Settings → Environment Variables:** `DATABASE_URL`, `NEXTAUTH_SECRET` (një varg i ri, jo ai lokal), `NEXTAUTH_URL=https://<projekti>.vercel.app`, (opsionale) VAPID dhe `CRON_SECRET`.
+5. **Deploy.** Çdo push në `main` publikohet automatikisht (CD).
 
 ## Siguria dhe privatësia
 
@@ -111,6 +113,10 @@ npm run build    # build production
 - Kërkesat njoftojnë dhuruesit vetëm pas verifikimit nga spitali; kërkesat e raportuara pezullohen.
 - Bllokim transaksioni kundër mbirezervimit; `UNIQUE` kundër dyfishimeve; kufizim 3 kërkesa aktive / 5 në 24 orë.
 - CSP, X-Frame-Options, Permissions-Policy, HSTS.
+- **Fjalëkalimet:** ruhen vetëm si hash `scrypt` me salt; krahasim në kohë konstante; rregulla (8+ karaktere, shkronjë + numër, jo fjalëkalime të zakonshme, jo email-i).
+- **Kundër provimit të fjalëkalimeve:** 5 tentativa të gabuara për email ose 20 për IP në 15 min → bllokim i përkohshëm; maks. 5 regjistrime/orë nga një IP.
+- **Sesionet:** cookie `httpOnly` (JWT i nënshkruar). Ndryshimi i fjalëkalimit i nxjerr të gjitha pajisjet e tjera (`versioni_sesionit`).
+- **Offline:** kopjet e faqeve ruhen vetëm në pajisjen e përdoruesit dhe fshihen kur del nga llogaria.
 - Vendndodhja llogaritet në telefon dhe nuk dërgohet në server.
 
 ## Kufizimet e njohura

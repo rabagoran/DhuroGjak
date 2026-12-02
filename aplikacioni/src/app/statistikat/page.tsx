@@ -17,13 +17,13 @@ export default async function StatistikatFaqe() {
   return (
     <main className="stack">
       <div>
-        <h1>📊 Statistikat</h1>
+        <h1>Statistikat</h1>
         <p className="muted">Numra agregatë, pa të dhëna personale.</p>
       </div>
-      <section className="card" style={{ background: "var(--red)", color: "#fff", borderColor: "var(--red)" }}>
+      <section className="card highlight">
         <p style={{ fontSize: 15, margin: 0 }}>Këtë muaj ({muaji})</p>
-        <p style={{ fontSize: 30, fontWeight: 800, margin: 0 }}>u ndihmuan {s.pacienteMuaji} pacientë</p>
-        <p style={{ margin: 0 }}>falë {s.dhurimeMuaji} dhurimeve të konfirmuara ❤</p>
+        <p style={{ fontSize: 28, fontWeight: 650, margin: 0, color: "#fff" }}>u ndihmuan {s.pacienteMuaji} pacientë</p>
+        <p style={{ margin: 0 }}>falë {s.dhurimeMuaji} dhurimeve të konfirmuara</p>
       </section>
       <div className="stats-row">
         <div className="stat"><strong>{s.kerkesaAktive}</strong>kërkesa aktive</div>

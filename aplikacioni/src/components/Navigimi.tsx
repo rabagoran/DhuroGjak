@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IkonaPika, IkonaPlus, IkonaVendi, IkonaGrafik, IkonaPerson } from "@/components/Ikonat";
 
 const LIDHJET = [
-  { href: "/", emri: "Kërkesat", ikona: "🩸" },
-  { href: "/kerkesa/e-re", emri: "Posto", ikona: "➕" },
-  { href: "/qendrat", emri: "Qendrat", ikona: "📍" },
-  { href: "/statistikat", emri: "Statistika", ikona: "📊" },
-  { href: "/profili", emri: "Profili", ikona: "👤" },
+  { href: "/", emri: "Kërkesat", Ikona: IkonaPika },
+  { href: "/kerkesa/e-re", emri: "Posto", Ikona: IkonaPlus },
+  { href: "/qendrat", emri: "Qendrat", Ikona: IkonaVendi },
+  { href: "/statistikat", emri: "Statistika", Ikona: IkonaGrafik },
+  { href: "/profili", emri: "Profili", Ikona: IkonaPerson },
 ];
 
 export default function Navigimi() {
@@ -19,7 +20,7 @@ export default function Navigimi() {
         {LIDHJET.map((l) => (
           <li key={l.href}>
             <Link href={l.href} aria-current={aktiv(l.href) ? "page" : undefined}>
-              <span className="nav-icon" aria-hidden="true">{l.ikona}</span>
+              <l.Ikona />
               {l.emri}
             </Link>
           </li>
