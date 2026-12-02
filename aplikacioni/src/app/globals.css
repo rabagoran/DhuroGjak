@@ -1,69 +1,46 @@
-/* DhuroGjak — dizajn mjekësor, minimalist: e bardhë, gri e qetë dhe blu-jeshile spitalore.
-   E kuqja përdoret vetëm për gjakun (grupi) dhe urgjencën. Mobile-first. */
+/* DhuroGjak — dizajn mjekësor, minimalist: sfond i bardhë, tipografi Inter, theksime të kuqe. Mobile-first. */
 :root {
-  --brand: #0e6474;          /* lidhje, theksime */
-  --brand-solid: #0e6474;    /* sfond me tekst të bardhë: kontrast 6.6:1 */
-  --brand-dark: #0a4a56;
-  --brand-soft: #e7f2f4;
-  --blood: #b4232c;
-  --blood-solid: #b4232c;    /* sfond me tekst të bardhë: kontrast 6.2:1 */
-  --blood-soft: #fbeced;
-  --bg: #f5f7f9;
+  --brand: #b42318;          /* lidhje, theksime */
+  --brand-solid: #b42318;    /* sfond me tekst të bardhë: kontrast 6.6:1 */
+  --brand-dark: #912018;
+  --brand-soft: #fef3f2;
+  --blood: #b42318;
+  --blood-solid: #b42318;
+  --blood-soft: #fef3f2;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f9fbfc;
-  --text: #132028;
-  --muted: #586873;
-  --border: #e1e7eb;
-  --border-strong: #cdd6dc;
-  --green: #17723f;
-  --green-soft: #e8f5ee;
-  --amber: #8a5a00;
-  --amber-soft: #fdf5e3;
-  --focus: #1d4ed8;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgb(16 32 40 / 5%), 0 2px 8px rgb(16 32 40 / 4%);
+  --surface-2: #f8fafc;
+  --text: #101828;
+  --muted: #5d6b7e;
+  --border: #e9edf2;
+  --border-strong: #d0d7e0;
+  --green: #067647;
+  --green-soft: #ecfdf3;
+  --amber: #93370d;
+  --amber-soft: #fffaeb;
+  --info: #175cd3;
+  --info-soft: #eff8ff;
+  --focus: #b42318;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 1px 3px rgb(16 24 40 / 6%);
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #6cc4d3;
-    --brand-solid: #0e6474;
-    --brand-dark: #a9e0e9;
-    --brand-soft: #12303a;
-    --blood: #f07a80;
-    --blood-solid: #b4232c;
-    --blood-soft: #3a1619;
-    --bg: #0d1418;
-    --surface: #141d22;
-    --surface-2: #18232a;
-    --text: #e9eff2;
-    --muted: #9aabb5;
-    --border: #25323a;
-    --border-strong: #34444d;
-    --green: #5fd193;
-    --green-soft: #12301f;
-    --amber: #f2c45a;
-    --amber-soft: #33290f;
-    --focus: #93c5fd;
-    --shadow: none;
-    color-scheme: dark;
-  }
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font: 16px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font: 16px/1.6 "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.006em;
   background: var(--bg);
   color: var(--text);
   padding-bottom: calc(72px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--brand); text-underline-offset: 3px; }
-h1, h2, h3 { line-height: 1.25; margin: 0 0 6px; font-weight: 650; letter-spacing: -0.01em; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 6px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
 h1 { font-size: clamp(22px, 5.5vw, 28px); }
 h2 { font-size: 17px; }
 h3 { font-size: 16px; }
@@ -75,17 +52,14 @@ code { overflow-wrap: anywhere; font-size: 13px; background: var(--surface-2); b
 /* Shiriti i sipërm */
 .topbar {
   position: sticky; top: 0; z-index: 10;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: rgb(255 255 255 / 92%);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--border);
   padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
 }
 .topbar-inner { max-width: 760px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 9px; background: var(--brand-solid); color: #fff;
-  display: inline-flex; align-items: center; justify-content: center; flex: none;
-}
+.brand-mark { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .02em; line-height: 1.1; }
 .topbar a.topbar-link {
   color: var(--brand); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none;
@@ -119,8 +93,7 @@ main.narrow { max-width: 460px; }
 .blood-badge {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 50px; height: 42px; padding: 0 8px; border-radius: var(--radius-sm);
-  background: var(--blood-soft); color: var(--blood); font-weight: 700; font-size: 17px;
-  border: 1px solid color-mix(in srgb, var(--blood) 25%, transparent);
+  background: var(--blood-solid); color: #fff; font-weight: 700; font-size: 17px; letter-spacing: 0;
 }
 .blood-badge.big { min-width: 72px; height: 60px; font-size: 24px; border-radius: 10px; }
 .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
@@ -144,13 +117,12 @@ main.narrow { max-width: 460px; }
   transition: background .15s ease, border-color .15s ease;
 }
 .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
-@media (prefers-color-scheme: dark) { .btn:hover { background: #0b5462; border-color: #0b5462; } }
 .btn:disabled, .btn[aria-disabled="true"] { background: var(--border); border-color: var(--border); color: var(--muted); cursor: not-allowed; }
 .btn-block { width: 100%; }
 .btn-ghost { background: var(--surface); color: var(--brand); border-color: var(--border-strong); }
 .btn-ghost:hover { background: var(--brand-soft); border-color: var(--brand); }
 .btn-green { background: var(--green); border-color: var(--green); }
-.btn-green:hover { background: #125c33; border-color: #125c33; }
+.btn-green:hover { background: #05603a; border-color: #05603a; }
 .btn-small { min-height: 40px; padding: 6px 14px; font-size: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
@@ -199,7 +171,7 @@ form.stack label.checkbox, .checkbox { display: flex; align-items: flex-start; g
 .alert p:last-child { margin-bottom: 0; }
 .alert-error { border-color: color-mix(in srgb, var(--blood) 35%, transparent); background: var(--blood-soft); color: var(--text); }
 .alert-ok { border-color: color-mix(in srgb, var(--green) 35%, transparent); background: var(--green-soft); color: var(--text); }
-.alert-info { border-color: color-mix(in srgb, var(--brand) 30%, transparent); background: var(--brand-soft); color: var(--text); }
+.alert-info { border-color: color-mix(in srgb, var(--info) 25%, transparent); background: var(--info-soft); color: var(--text); }
 .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
 .empty .big-emoji { font-size: 32px; opacity: .8; }
 .empty-icon { width: 34px; height: 34px; color: var(--blood); margin-bottom: 8px; }
@@ -242,7 +214,7 @@ html[data-offline] form button[type="submit"], html[data-offline] form button:no
 .bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--brand-solid); }
 .highlight { background: var(--brand-solid) !important; border-color: var(--brand-solid) !important; color: #fff; }
-.highlight .muted, .highlight p { color: #e3f1f3; }
+.highlight .muted, .highlight p { color: #fde8e7; }
 
 /* Qendrat */
 .map-frame { width: 100%; height: 260px; border: 0; border-radius: var(--radius); }
@@ -277,3 +249,45 @@ html[data-offline] form button[type="submit"], html[data-offline] form button:no
 .skeleton { border-radius: var(--radius); background: linear-gradient(90deg, var(--border) 0%, var(--surface) 50%, var(--border) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } * { transition: none !important; } }
+
+/* Ndërruesi i gjuhës AL / EN */
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.lang-switch {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px;
+  border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-2);
+}
+.lang-switch button {
+  position: relative; z-index: 1; min-width: 38px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; cursor: pointer;
+  transition: color .25s ease;
+}
+.lang-switch button[aria-pressed="true"] { color: #fff; }
+.lang-thumb {
+  position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
+  background: var(--brand-solid); box-shadow: 0 1px 2px rgb(16 24 40 / 15%);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+}
+.lang-thumb[data-pozita="en"] { transform: translateX(100%); }
+.lang-switch[data-pending] { cursor: progress; }
+/* Kalim i butë gjatë ndërrimit të gjuhës */
+.faqja { transition: opacity .2s ease; }
+html[data-ndryshon] .faqja, html[data-ndryshon] .bottom-nav { opacity: .45; }
+.bottom-nav { transition: opacity .2s ease; }
+
+/* Detaje të vogla */
+.legend { font-weight: 600; font-size: 14.5px; margin-bottom: 8px; }
+.live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+.live-dot.is-off { background: var(--amber); }
+.verified-icon { width: 17px; height: 17px; }
+.btn-icon { width: 18px; height: 18px; }
+.success-icon { width: 48px; height: 48px; color: var(--green); margin: 0 auto; }
+.muted-icon { color: var(--muted) !important; }
+.badge-icon { width: 28px; height: 28px; color: var(--brand); margin: 0 auto 6px; display: block; }
+.badge.locked .badge-icon { color: var(--muted); }
+.notif-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.notif-icon { width: 20px; height: 20px; color: var(--muted); margin-top: 2px; }
+.notif-icon.is-blood { color: var(--blood); }
+.notif-icon.is-ok { color: var(--green); }
+.highlight-label { margin: 0; font-size: 15px; }
+.highlight-number { margin: 2px 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+.page-head h1 { margin-bottom: 4px; }

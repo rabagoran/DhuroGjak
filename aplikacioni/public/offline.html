@@ -1,66 +1,92 @@
 <!doctype html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e6474">
-<title>DhuroGjak · Lista e ruajtur</title>
+<meta name="theme-color" content="#ffffff">
+<title>DhuroGjak</title>
 <style>
-:root{--red:#0e6474;--blood:#b4232c;--bg:#f7f7f8;--surface:#fff;--text:#1a1a1f;--muted:#5b5b66;--border:#e3e3e8;--amber:#fef6dc}
-@media (prefers-color-scheme:dark){:root{--red:#6cc4d3;--blood:#f07a80;--bg:#111114;--surface:#1b1b20;--text:#f2f2f5;--muted:#a6a6b2;--border:#2e2e36;--amber:#332a0b}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-header{background:#fff;color:#132028;border-bottom:1px solid #e1e7eb;padding:14px 16px;font-weight:800;font-size:20px}
-main{max-width:760px;margin:auto;padding:20px 16px 40px}h1{font-size:clamp(24px,6vw,32px);margin:0 0 8px}
-#source{padding:12px 14px;border-radius:12px;background:var(--amber);margin:12px 0}
+:root{--red:#b42318;--bg:#fff;--surface:#fff;--text:#101828;--muted:#5d6b7e;--border:#e9edf2;--amber:#fffaeb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{background:#fff;color:var(--text);border-bottom:1px solid var(--border);padding:14px 16px;font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+main{max-width:760px;margin:auto;padding:20px 16px 40px}h1{font-size:clamp(22px,5.5vw,28px);font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
+#source{padding:12px 14px;border-radius:10px;background:var(--amber);border:1px solid #fedf89;margin:12px 0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0;display:flex;gap:12px;align-items:center}
-.badge{min-width:52px;height:44px;border-radius:8px;background:#fbeced;color:var(--blood);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
-.card h2{font-size:18px;margin:0 0 2px}.muted{color:var(--muted)}
-button{min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid #0e6474;background:#0e6474;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.badge{min-width:50px;height:42px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}
+.card h2{font-size:17px;font-weight:600;margin:0 0 2px}.muted{color:var(--muted)}
+button{min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 button:disabled{background:var(--border);border-color:var(--border);color:var(--muted);cursor:not-allowed}
-a{color:var(--red)}:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+a{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style></head><body>
-<header>DhuroGjak</header>
+<header><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5S7 13.2 7 19.4a9 9 0 0 0 18 0C25 13.2 16 3.5 16 3.5Z" fill="#b42318"/></svg>DhuroGjak</header>
 <main>
-<h1>Kërkesat, edhe pa internet</h1>
-<p id="source" role="status" aria-live="polite">Po lexojmë listën…</p>
-<p class="muted">Ruajtur për herë të fundit: <time id="saved">—</time></p>
-<button id="refresh" type="button">Rifresko listën</button>
+<h1 id="titulli"></h1>
+<p id="source" role="status" aria-live="polite"></p>
+<p class="muted"><span id="ruajtur-label"></span> <time id="saved">—</time></p>
+<button id="refresh" type="button"></button>
 <div id="list"></div>
-<p><button type="button" disabled>Do të shkoj · kërkon internet</button></p>
-<p class="muted">Kjo pamje shërben vetëm për lexim. Dozat dhe afatet mund të kenë ndryshuar; asnjë pjesëmarrje nuk konfirmohet pa internet.</p>
-<a href="/">Kthehu te aplikacioni</a>
+<p><button id="doteshkoj" type="button" disabled></button></p>
+<p class="muted" id="shenim"></p>
+<a href="/" id="kthehu"></a>
 </main>
 <script>
-const source = document.querySelector("#source"), list = document.querySelector("#list"), refresh = document.querySelector("#refresh");
-function afati(iso){ try { return new Date(iso).toLocaleString("sq-AL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}); } catch { return iso; } }
+// Gjuha merret nga cookie "gjuha" (e njëjta si në aplikacion).
+const EN = /(?:^|;\s*)gjuha=en(?:;|$)/.test(document.cookie);
+const T = EN ? {
+  lang: "en", title: "DhuroGjak · Saved list", h1: "Requests, even offline", loading: "Loading the list…",
+  savedLabel: "Last saved:", refresh: "Refresh list", donate: "I will donate · requires internet",
+  note: "This view is read-only. Units and deadlines may have changed; no participation can be confirmed offline.",
+  back: "Back to the app", none: "There were no active requests in this copy.", urgent: "URGENT · ",
+  line: (k) => k.qyteti + " · " + k.pranuar + " of " + k.dozat + " donors · by ",
+  direct: "Loaded directly; no copy saved yet.", fromCache: "Last saved list · it may be outdated. The server could not be reached.",
+  fromNet: "The list was loaded from the server.", failed: "Connection failed. The list on screen is from earlier.",
+  empty: "No saved list yet. Open the app with an internet connection and try again.",
+  lost: "Connection lost. The list may be outdated.", back2: "Back online — refreshing…", locale: "en-GB",
+} : {
+  lang: "sq", title: "DhuroGjak · Lista e ruajtur", h1: "Kërkesat, edhe pa internet", loading: "Po ngarkohet lista…",
+  savedLabel: "Ruajtur për herë të fundit:", refresh: "Rifresko listën", donate: "Do të dhuroj · kërkon internet",
+  note: "Kjo pamje shërben vetëm për lexim. Dozat dhe afatet mund të kenë ndryshuar; asnjë pjesëmarrje nuk konfirmohet pa internet.",
+  back: "Kthehu te aplikacioni", none: "Nuk kishte kërkesa aktive në këtë kopje.", urgent: "URGJENTE · ",
+  line: (k) => k.qyteti + " · " + k.pranuar + " nga " + k.dozat + " dhurues · deri ",
+  direct: "U lexua drejtpërdrejt; kopja ende nuk është ruajtur.", fromCache: "Lista e fundit e ruajtur · mund të jetë e vjetër. Serveri nuk u arrit.",
+  fromNet: "Lista u ngarkua nga serveri.", failed: "Lidhja dështoi. Lista në ekran është e mëparshme.",
+  empty: "Ende nuk ka listë të ruajtur. Hapeni aplikacionin me internet dhe provoni përsëri.",
+  lost: "Lidhja u ndërpre. Lista mund të jetë e vjetër.", back2: "Interneti u rikthye — po rifreskohet…", locale: "sq-AL",
+};
+document.documentElement.lang = T.lang;
+document.title = T.title;
+const $ = (s) => document.querySelector(s);
+$("#titulli").textContent = T.h1;
+$("#ruajtur-label").textContent = T.savedLabel;
+$("#refresh").textContent = T.refresh;
+$("#doteshkoj").textContent = T.donate;
+$("#shenim").textContent = T.note;
+$("#kthehu").textContent = T.back;
+const source = $("#source"), list = $("#list"), refresh = $("#refresh");
+function afati(iso){ try { return new Date(iso).toLocaleString(T.locale,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}); } catch { return iso; } }
 async function load() {
   refresh.disabled = true;
-  source.textContent = "Po kërkojmë listën…";
+  source.textContent = T.loading;
   try {
     const response = await fetch("/api/kerkesat", { cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !Array.isArray(data.kerkesat)) throw new Error("no_snapshot");
     list.replaceChildren();
-    if (data.kerkesat.length === 0) { const p = document.createElement("p"); p.textContent = "Nuk kishte kërkesa aktive në këtë kopje."; list.append(p); }
+    if (data.kerkesat.length === 0) { const p = document.createElement("p"); p.textContent = T.none; list.append(p); }
     for (const k of data.kerkesat) {
       const card = document.createElement("article"); card.className = "card";
       const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = k.grupi;
       const box = document.createElement("div");
-      const h = document.createElement("h2"); h.textContent = (k.urgjente ? "URGJENTE · " : "") + k.spitali;
-      const p = document.createElement("p"); p.className = "muted";
-      p.textContent = k.qyteti + " · " + k.pranuar + " nga " + k.dozat + " dhurues · deri " + afati(k.afati);
+      const h = document.createElement("h2"); h.textContent = (k.urgjente ? T.urgent : "") + k.spitali;
+      const p = document.createElement("p"); p.className = "muted"; p.textContent = T.line(k) + afati(k.afati);
       box.append(h, p); card.append(badge, box); list.append(card);
     }
     const saved = response.headers.get("x-dhurogjak-saved-at");
-    document.querySelector("#saved").textContent = saved ? new Date(saved).toLocaleString("sq-AL") : "Lexuar drejtpërdrejt; kopja ende nuk u ruajt.";
-    source.textContent = response.headers.get("x-dhurogjak-source") === "cache"
-      ? "Lista e fundit e ruajtur · Mund të jetë e vjetër. Serveri nuk u arrit."
-      : "Lista erdhi nga serveri.";
+    $("#saved").textContent = saved ? new Date(saved).toLocaleString(T.locale) : T.direct;
+    source.textContent = response.headers.get("x-dhurogjak-source") === "cache" ? T.fromCache : T.fromNet;
   } catch {
-    source.textContent = list.children.length
-      ? "Lidhja dështoi. Lista në ekran është e mëparshme."
-      : "Ende nuk ka listë të ruajtur. Hape aplikacionin me internet dhe provo përsëri.";
+    source.textContent = list.children.length ? T.failed : T.empty;
   } finally { refresh.disabled = false; }
 }
 refresh.addEventListener("click", load);
-window.addEventListener("offline", () => { source.textContent = "Lidhja u ndërpre. Lista mund të jetë e vjetër."; });
-window.addEventListener("online", () => { source.textContent = "Interneti u kthye — po rifreskojmë…"; load(); });
+window.addEventListener("offline", () => { source.textContent = T.lost; });
+window.addEventListener("online", () => { source.textContent = T.back2; load(); });
 load();
 </script></body></html>

@@ -26,7 +26,7 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       id: "credentials",
       name: "Email",
-      credentials: { email: { label: "Email", type: "email" }, fjalekalimi: { label: "Fjalëkalimi", type: "password" } },
+      credentials: { email: { label: "Email", type: "email" }, fjalekalimi: { label: "Password", type: "password" } },
       async authorize(credentials, req) {
         const email = normalizoEmailin(String(credentials?.email ?? ""));
         const fjalekalimi = String(credentials?.fjalekalimi ?? "");

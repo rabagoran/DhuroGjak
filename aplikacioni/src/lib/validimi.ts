@@ -1,4 +1,5 @@
 // Validimi në server (pa varësi nga Next/DB, që të testohet me `npm test`).
+// Gabimet kthehen si KODE (p.sh. "dozat"); teksti merret nga fjalori i gjuhës (src/i18n).
 import { eshteGrup, eshteQytet, type GrupGjaku, type Gjinia } from "./gjaku.ts";
 import { gjejSpitalin } from "./spitalet.ts";
 
@@ -52,16 +53,16 @@ export function validoProfilin(b: Burim, sot: Date = new Date()): Rezultat<Profi
   const grupi = tekst(b, "grupi");
   const data = tekst(b, "dhurimi_fundit");
 
-  if (emri.length < 2 || emri.length > 80) gabimet.emri = "Shkruaj emrin (2–80 shkronja).";
-  if (!telefonValid(telefoni)) gabimet.telefoni = "Shkruaj një numër telefoni të vlefshëm, p.sh. 044 123 456.";
-  if (!eshteQytet(qyteti)) gabimet.qyteti = "Zgjidh qytetin nga lista.";
-  if (gjinia !== "M" && gjinia !== "F") gabimet.gjinia = "Zgjidh gjininë (përdoret për kohën e pritjes 3 ose 4 muaj).";
-  if (!eshteGrup(grupi)) gabimet.grupi = "Zgjidh grupin e gjakut.";
+  if (emri.length < 2 || emri.length > 80) gabimet.emri = "emri";
+  if (!telefonValid(telefoni)) gabimet.telefoni = "telefoni";
+  if (!eshteQytet(qyteti)) gabimet.qyteti = "qyteti";
+  if (gjinia !== "M" && gjinia !== "F") gabimet.gjinia = "gjinia";
+  if (!eshteGrup(grupi)) gabimet.grupi = "grupi";
   if (data) {
     const d = new Date(data + "T00:00:00Z");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(d.getTime())) gabimet.dhurimi_fundit = "Data nuk është e vlefshme.";
-    else if (d.getTime() > sot.getTime()) gabimet.dhurimi_fundit = "Data e dhurimit nuk mund të jetë në të ardhmen.";
-    else if (d.getUTCFullYear() < 1950) gabimet.dhurimi_fundit = "Data duket shumë e vjetër.";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(d.getTime())) gabimet.dhurimi_fundit = "data_pavlefshme";
+    else if (d.getTime() > sot.getTime()) gabimet.dhurimi_fundit = "data_ardhshme";
+    else if (d.getUTCFullYear() < 1950) gabimet.dhurimi_fundit = "data_vjeter";
   }
 
   if (Object.keys(gabimet).length) return { ok: false, gabimet };
@@ -99,18 +100,18 @@ export function validoKerkesen(b: Burim, tani: Date = new Date()): Rezultat<Kerk
   const pershkrimi = tekst(b, "pershkrimi");
   const telefoni = normalizoTelefonin(tekst(b, "telefoni_kontaktit"));
 
-  if (!eshteGrup(grupi)) gabimet.grupi = "Zgjidh grupin e gjakut që nevojitet.";
-  if (!spitaliObj) gabimet.spitali_id = "Zgjidh spitalin nga lista.";
-  if (!Number.isInteger(dozat) || dozat < 1 || dozat > 10) gabimet.dozat = "Dozat duhet të jenë nga 1 deri në 10.";
-  if (pershkrimi.length > 500) gabimet.pershkrimi = "Përshkrimi mund të ketë deri në 500 shkronja.";
-  else if (kaOferteParash(pershkrimi)) gabimet.pershkrimi = "Dhurimi i gjakut është falas. Kërkesat me pagesë ose shpërblim në para nuk lejohen.";
-  else if (kaLidhje(pershkrimi)) gabimet.pershkrimi = "Lidhjet (URL) nuk lejohen në përshkrim.";
-  if (!telefonValid(telefoni)) gabimet.telefoni_kontaktit = "Shkruaj telefonin e kontaktit (shfaqet vetëm te dhuruesit që pranojnë).";
+  if (!eshteGrup(grupi)) gabimet.grupi = "grupi_kerkeses";
+  if (!spitaliObj) gabimet.spitali_id = "spitali";
+  if (!Number.isInteger(dozat) || dozat < 1 || dozat > 10) gabimet.dozat = "dozat";
+  if (pershkrimi.length > 500) gabimet.pershkrimi = "pershkrimi_gjate";
+  else if (kaOferteParash(pershkrimi)) gabimet.pershkrimi = "pagese";
+  else if (kaLidhje(pershkrimi)) gabimet.pershkrimi = "lidhje";
+  if (!telefonValid(telefoni)) gabimet.telefoni_kontaktit = "telefoni_kontaktit";
 
   const afati = new Date(afatiRaw);
-  if (!afatiRaw || Number.isNaN(afati.getTime())) gabimet.afati = "Zgjidh afatin (data dhe ora).";
-  else if (afati.getTime() <= tani.getTime() + 30 * 60 * 1000) gabimet.afati = "Afati duhet të jetë të paktën 30 minuta nga tani.";
-  else if (afati.getTime() > tani.getTime() + 14 * 24 * 60 * 60 * 1000) gabimet.afati = "Afati mund të jetë deri në 14 ditë.";
+  if (!afatiRaw || Number.isNaN(afati.getTime())) gabimet.afati = "afati_mungon";
+  else if (afati.getTime() <= tani.getTime() + 30 * 60 * 1000) gabimet.afati = "afati_afer";
+  else if (afati.getTime() > tani.getTime() + 14 * 24 * 60 * 60 * 1000) gabimet.afati = "afati_larg";
 
   if (Object.keys(gabimet).length) return { ok: false, gabimet };
   return {

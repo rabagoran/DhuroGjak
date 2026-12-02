@@ -15,27 +15,19 @@ export type KerkesePerVerifikim = {
 /** Pas sa raportimeve të pashqyrtuara kërkesa fshihet automatikisht nga lista publike. */
 export const KUFIRI_RAPORTIMEVE = 3;
 
-export const ARSYET_E_RAPORTIMIT = {
-  e_rreme: "Duket e rreme / s’ka pacient të tillë",
-  pagese: "Kërkon ose ofron para",
-  e_dyfishte: "Është e dyfishtë",
-  tjeter: "Tjetër problem",
-} as const;
-export type ArsyeRaportimi = keyof typeof ARSYET_E_RAPORTIMIT;
+/** Arsyet e raportimit (tekstet: fjalori, arsyetRaportimit). */
+export const ARSYET_E_RAPORTIMIT = ["e_rreme", "pagese", "e_dyfishte", "tjeter"] as const;
+export type ArsyeRaportimi = (typeof ARSYET_E_RAPORTIMIT)[number];
 
-export const ARSYET_E_REFUZIMIT = {
-  pa_pacient: "Spitali nuk ka pacient me këtë nevojë.",
-  mbuluar: "Nevoja u mbulua nga banka e gjakut.",
-  te_pasakta: "Të dhënat e kërkesës janë të pasakta.",
-  pa_kontakt: "Kërkuesi nuk u gjet në telefon për verifikim.",
-} as const;
-export type ArsyeRefuzimi = keyof typeof ARSYET_E_REFUZIMIT;
+/** Arsyet e refuzimit (tekstet: fjalori, arsyetRefuzimit). Në databazë ruhet kodi. */
+export const ARSYET_E_REFUZIMIT = ["pa_pacient", "mbuluar", "te_pasakta", "pa_kontakt"] as const;
+export type ArsyeRefuzimi = (typeof ARSYET_E_REFUZIMIT)[number];
 
 export function eshteArsyeRaportimi(v: string): v is ArsyeRaportimi {
-  return Object.hasOwn(ARSYET_E_RAPORTIMIT, v);
+  return (ARSYET_E_RAPORTIMIT as readonly string[]).includes(v);
 }
 export function eshteArsyeRefuzimi(v: string): v is ArsyeRefuzimi {
-  return Object.hasOwn(ARSYET_E_REFUZIMIT, v);
+  return (ARSYET_E_REFUZIMIT as readonly string[]).includes(v);
 }
 
 /** Stafi i spitalit të kërkesës ose admini. */

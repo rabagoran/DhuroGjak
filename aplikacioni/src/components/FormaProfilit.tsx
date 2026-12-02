@@ -4,10 +4,16 @@ import { ruajProfilin, type GjendjaFormes } from "@/app/profili/actions";
 import { GRUPET, QYTETET } from "@/lib/gjaku";
 import type { Perdorues } from "@/lib/lejet";
 import Gabim from "@/components/GabimFushe";
+import { useGjuha, useT } from "@/i18n/klient";
+import { tekstiMesazhit } from "@/i18n";
+import { emriQytetit, qytetetSipasGjuhes } from "@/i18n/emrat";
 
 const fillim: GjendjaFormes = { ok: false, mesazh: "" };
 
 export default function FormaProfilit({ p }: { p: Perdorues }) {
+  const t = useT();
+  const gj = useGjuha();
+  const f = t.profili.forma;
   const [gjendja, veprimi, nePritje] = useActionState(ruajProfilin, fillim);
   const g = gjendja.gabimet ?? {};
   // Pas gabimi, fushat mbajnë atë që shkroi përdoruesi (React i rivendos formularët pas veprimit).
@@ -25,30 +31,30 @@ export default function FormaProfilit({ p }: { p: Perdorues }) {
 
   return (
     <form action={veprimi} className="card stack" noValidate>
-      <h2>Të dhënat e dhuruesit</h2>
+      <h2>{f.titulli}</h2>
       <div className="field">
-        <label htmlFor="emri">Emri dhe mbiemri</label>
+        <label htmlFor="emri">{f.emri}</label>
         <input id="emri" name="emri" defaultValue={d.emri} autoComplete="name" required maxLength={80} aria-invalid={!!g.emri} />
-        <Gabim teksti={g.emri} />
+        <Gabim kodi={g.emri} />
       </div>
       <div className="grid-2">
         <div className="field">
-          <label htmlFor="telefoni">Telefoni</label>
+          <label htmlFor="telefoni">{f.telefoni}</label>
           <input id="telefoni" name="telefoni" type="tel" inputMode="tel" defaultValue={d.telefoni} autoComplete="tel" placeholder="044 123 456" required aria-invalid={!!g.telefoni} />
-          <p className="hint">🔒 Shfaqet vetëm te kërkuesi, pasi ti të pranosh kërkesën.</p>
-          <Gabim teksti={g.telefoni} />
+          <p className="hint">{f.telefoniHint}</p>
+          <Gabim kodi={g.telefoni} />
         </div>
         <div className="field">
-          <label htmlFor="qyteti">Qyteti</label>
+          <label htmlFor="qyteti">{f.qyteti}</label>
           <select id="qyteti" name="qyteti" defaultValue={d.qyteti} required aria-invalid={!!g.qyteti}>
-            <option value="" disabled>Zgjidh qytetin</option>
-            {QYTETET.map((q) => <option key={q}>{q}</option>)}
+            <option value="" disabled>{f.zgjidhQytetin}</option>
+            {qytetetSipasGjuhes(QYTETET, gj).map((q) => <option key={q} value={q}>{emriQytetit(q, gj)}</option>)}
           </select>
-          <Gabim teksti={g.qyteti} />
+          <Gabim kodi={g.qyteti} />
         </div>
       </div>
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend style={{ fontWeight: 600, marginBottom: 6 }}>Grupi i gjakut</legend>
+        <legend className="legend">{f.grupi}</legend>
         <div className="group-picker">
           {GRUPET.map((gr) => (
             <label key={gr}>
@@ -57,34 +63,34 @@ export default function FormaProfilit({ p }: { p: Perdorues }) {
             </label>
           ))}
         </div>
-        <p className="hint">🔒 E dhënë shëndetësore — nuk shfaqet publikisht.</p>
-        <Gabim teksti={g.grupi} />
+        <p className="hint">{f.grupiHint}</p>
+        <Gabim kodi={g.grupi} />
       </fieldset>
       <div className="grid-2">
         <div className="field">
-          <label htmlFor="gjinia">Gjinia</label>
+          <label htmlFor="gjinia">{f.gjinia}</label>
           <select id="gjinia" name="gjinia" defaultValue={d.gjinia} required aria-invalid={!!g.gjinia}>
-            <option value="" disabled>Zgjidh</option>
-            <option value="M">Mashkull (pritje 3 muaj)</option>
-            <option value="F">Femër (pritje 4 muaj)</option>
+            <option value="" disabled>{f.zgjidh}</option>
+            <option value="M">{f.mashkull}</option>
+            <option value="F">{f.femer}</option>
           </select>
-          <Gabim teksti={g.gjinia} />
+          <Gabim kodi={g.gjinia} />
         </div>
         <div className="field">
-          <label htmlFor="dhurimi_fundit">Data e dhurimit të fundit</label>
-          <input id="dhurimi_fundit" name="dhurimi_fundit" type="date" max={sot} defaultValue={d.dhurimi_fundit} aria-invalid={!!g.dhurimi_fundit} />
-          <p className="hint">Lëre bosh nëse nuk ke dhuruar kurrë.</p>
-          <Gabim teksti={g.dhurimi_fundit} />
+          <label htmlFor="dhurimi_fundit">{f.dhurimiFundit}</label>
+          <input id="dhurimi_fundit" name="dhurimi_fundit" type="date" max={sot} defaultValue={d.dhurimi_fundit} aria-invalid={!!g.dhurimi_fundit} lang={gj} />
+          <p className="hint">{f.dhurimiHint}</p>
+          <Gabim kodi={g.dhurimi_fundit} />
         </div>
       </div>
       <label className="checkbox">
         <input type="checkbox" name="njoftimet" defaultChecked={d.njoftimet} />
-        Më njofto kur dikush afër meje ka nevojë për grupin tim
+        <span>{f.njoftimet}</span>
       </label>
       {gjendja.mesazh && (
-        <p className={`alert ${gjendja.ok ? "alert-ok" : "alert-error"}`} role={gjendja.ok ? "status" : "alert"}>{gjendja.mesazh}</p>
+        <p className={`alert ${gjendja.ok ? "alert-ok" : "alert-error"}`} role={gjendja.ok ? "status" : "alert"}>{tekstiMesazhit(t, gjendja.mesazh)}</p>
       )}
-      <button className="btn btn-block" type="submit" disabled={nePritje}>{nePritje ? "Po ruhet…" : "Ruaj profilin"}</button>
+      <button className="btn btn-block" type="submit" disabled={nePritje}>{nePritje ? f.ruhet : f.ruaj}</button>
     </form>
   );
 }

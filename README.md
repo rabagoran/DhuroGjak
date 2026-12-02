@@ -37,17 +37,26 @@ UPDATE perdoruesit SET roli = 'admin' WHERE email = 'emaili-yt@shembull.com';
 
 Pastaj stafin e spitaleve e cakton nga faqja **/admin**. Jepja rolin vetëm pasi ta kesh verifikuar personin me spitalin.
 
+## Dy gjuhë: shqip / English
+
+Ndërruesi **AL / EN** lart në çdo faqe e kalon të gjithë aplikacionin në gjuhën e zgjedhur, pa ringarkim (zgjedhja ruhet në cookie dhe, për përdoruesit e kyçur, në profil).
+
+- Të gjitha tekstet janë në `aplikacioni/src/i18n/sq.ts` dhe `en.ts`; TypeScript dhe testi `tests/gjuha.test.ts` garantojnë që të dy fjalorët kanë saktësisht të njëjtat tekste — asnjë faqe me gjuhë të përzier.
+- Serveri kthen **kode** (p.sh. `dozat`, `kontrolloFushat`), që përkthehen në ekran; prandaj edhe një mesazh gabimi i shfaqur ndryshon gjuhë kur ndërrohet gjuha.
+- Njoftimet ruhen me parametra (grupi, spitali, afati) dhe shfaqen në gjuhën e lexuesit; njoftimet push dërgohen në gjuhën e marrësit.
+- Emrat e spitaleve dhe qyteteve kanë formën angleze (p.sh. *Peja Regional Hospital*, *Prishtina*).
+
 ## Teknologjitë
 
 | | |
 |---|---|
-| Frontend + server | Next.js 16 (App Router), React 19, TypeScript, CSS |
+| Frontend + server | Next.js 16 (App Router), React 19, TypeScript, CSS (dizajn i bardhë me theksime të kuqe, fonti Inter) |
 | Databaza | PostgreSQL në **Neon** (`@neondatabase/serverless`) |
 | Hyrja | Llogari me email + fjalëkalim (NextAuth Credentials, hash scrypt, sesion JWT) |
 | PWA | `manifest.ts`, `public/sw.js`, `public/offline.html` |
 | Njoftimet | Tabela `njoftimet` + Web Push (`web-push`, VAPID) |
 | Publikimi | **Vercel** (+ Vercel Cron për kujtuesit) |
-| Testet / CI | `node --test` (32 teste), ESLint, GitHub Actions |
+| Testet / CI | `node --test` (37 teste), ESLint, GitHub Actions |
 
 ## Struktura
 
@@ -61,7 +70,8 @@ Pastaj stafin e spitaleve e cakton nga faqja **/admin**. Jepja rolin vetëm pasi
     ├── schema.sql … schema-java12.sql, schema-verifikimi.sql, schema-plote.sql
     ├── scripts/db-setup.mjs        # npm run db:setup
     ├── public/  (sw.js, offline.html, icons/)
-    ├── tests/   (rregullat, gjaku, validimi, verifikimi)
+    ├── tests/   (rregullat, gjaku, validimi, verifikimi, llogaria, gjuha)
+    └── src/i18n/ (sq.ts, en.ts — fjalorët AL/EN)
     └── src/
         ├── app/         # faqet, server actions, API
         ├── components/  # KartaKerkeses, DoTeShkoj, LiveRifreskim, Qendrat, …
@@ -93,7 +103,7 @@ npm run dev                     # http://localhost:3000
 ## Komandat
 
 ```bash
-npm test         # 32 teste automatike
+npm test         # 37 teste automatike
 npm run lint     # ESLint
 npm run build    # build production
 ```

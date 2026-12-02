@@ -16,17 +16,17 @@ const TE_ZAKONSHME = new Set([
 /**
  * Rregullat e fjalëkalimit: 8–128 karaktere, të paktën një shkronjë dhe një numër,
  * jo i njëjtë me email-in dhe jo nga lista e fjalëkalimeve më të zakonshme.
- * Kthen mesazhin e gabimit ose null.
+ * Kthen kodin e gabimit (përkthehet nga fjalori, `gabimet`) ose null.
  */
 export function gabimIFjalekalimit(fjalekalimi: string, email = ""): string | null {
-  if (fjalekalimi.length < 8) return "Fjalëkalimi duhet të ketë të paktën 8 karaktere.";
-  if (fjalekalimi.length > 128) return "Fjalëkalimi mund të ketë deri në 128 karaktere.";
-  if (!/\p{L}/u.test(fjalekalimi) || !/\d/.test(fjalekalimi)) return "Përdor të paktën një shkronjë dhe një numër.";
+  if (fjalekalimi.length < 8) return "fjalekalimi_shkurt";
+  if (fjalekalimi.length > 128) return "fjalekalimi_gjate";
+  if (!/\p{L}/u.test(fjalekalimi) || !/\d/.test(fjalekalimi)) return "fjalekalimi_perberja";
   const i = fjalekalimi.toLowerCase();
-  if (TE_ZAKONSHME.has(i)) return "Ky fjalëkalim është shumë i zakonshëm. Zgjidh një tjetër.";
+  if (TE_ZAKONSHME.has(i)) return "fjalekalimi_zakonshem";
   const pjesaEmailit = email.split("@")[0]?.toLowerCase();
   if (email && (i === email.toLowerCase() || (pjesaEmailit && pjesaEmailit.length >= 4 && i.includes(pjesaEmailit)))) {
-    return "Fjalëkalimi nuk duhet të përmbajë email-in tënd.";
+    return "fjalekalimi_email";
   }
   return null;
 }

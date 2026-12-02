@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/klient";
 
 /**
  * Java 10 — sinkronizim me polling.
@@ -11,6 +12,7 @@ import { useRouter } from "next/navigation";
  */
 export default function LiveRifreskim({ url, intervali = 5000 }: { url: string; intervali?: number }) {
   const router = useRouter();
+  const t = useT();
   const iFundit = useRef<string | null>(null);
   const [gjendja, setGjendja] = useState<"live" | "offline">("live");
   const [koha, setKoha] = useState<number | null>(null);
@@ -57,8 +59,8 @@ export default function LiveRifreskim({ url, intervali = 5000 }: { url: string; 
   return (
     <p className="small muted" role="status" aria-live="off" data-testid="live-status" data-state={gjendja}>
       {gjendja === "live"
-        ? <>🟢 Live · {sekonda === null ? "po lidhet…" : `përditësuar para ${sekonda} s`}</>
-        : <>🟠 Lidhja u ndërpre — po riprovojmë…</>}
+        ? <><span className="live-dot" aria-hidden="true" />{t.lidhja.live(sekonda)}</>
+        : <><span className="live-dot is-off" aria-hidden="true" />{t.lidhja.nderprere}</>}
     </p>
   );
 }

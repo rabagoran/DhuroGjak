@@ -52,12 +52,11 @@ export async function pergjigjuNeKerkese(p: Perdorues, kerkesaId: string): Promi
       RETURNING id`,
   ]);
   if (rows.length !== 1) return "plot";
-  // Java 11: kërkuesi njoftohet “1 nga 2 dhurues u gjet ✅”.
+  // Kërkuesi njoftohet: “1 nga 2 dhurues të konfirmuar”.
   if (kerkesa.krijuar_nga) {
     const n = Math.min(kerkesa.pranuar + 1, kerkesa.dozat);
     await njofto(kerkesa.krijuar_nga, kerkesa.id, "dhurues_vjen",
-      `${p.emri} po vjen për ${kerkesa.grupi} në ${kerkesa.spitali}. ${n} nga ${kerkesa.dozat} dhurues u gjet${n >= kerkesa.dozat ? " ✅" : ""}.`,
-      `✅ ${n} nga ${kerkesa.dozat} dhurues u gjet`).catch(() => {});
+      { emri: p.emri, grupi: kerkesa.grupi, spitali_id: kerkesa.spitali_id, spitali: kerkesa.spitali, n, dozat: kerkesa.dozat }).catch(() => {});
   }
   return "ok";
 }
@@ -70,8 +69,7 @@ export async function anuloPergjigjen(p: Perdorues, kerkesaId: string): Promise<
     RETURNING id, (SELECT krijuar_nga FROM kerkesat WHERE id = ${kerkesaId}) AS pronari`;
   if (rows.length !== 1) return false;
   if (rows[0].pronari) {
-    await njofto(String(rows[0].pronari), kerkesaId, "dhuruesi_anuloi",
-      `${p.emri} nuk mund të vijë më. Kërkesa është sërish e hapur për dhurues të tjerë.`).catch(() => {});
+    await njofto(String(rows[0].pronari), kerkesaId, "dhuruesi_anuloi", { emri: p.emri }).catch(() => {});
   }
   return true;
 }
@@ -135,19 +133,17 @@ export async function konfirmoDhurimin(p: Perdorues, kerkesaId: string, pergjigj
     const id = String(rows[0].dhuruesi_id);
     const [u] = await sql`SELECT dhurime FROM perdoruesit WHERE id = ${id}`;
     const fituar = distinktivat(Number(u?.dhurime ?? 0)).at(-1);
-    await njofto(id, kerkesaId, "dhurim_konfirmuar",
-      `Faleminderit! Dhurimi yt u konfirmua${fituar ? ` — distinktivi: ${fituar.ikona} ${fituar.emri}` : ""}. Je në pushim për 3–4 muaj.`,
-      "❤ Dhurimi u konfirmua").catch(() => {});
+    await njofto(id, kerkesaId, "dhurim_konfirmuar", { distinktivi: fituar?.kodi ?? null }).catch(() => {});
   }
   return r;
 }
 
-export type PjesemarrjaIme = { kerkesa_id: string; spitali: string; grupi: string; afati: string; statusi: StatusiPergjigjes };
+export type PjesemarrjaIme = { kerkesa_id: string; spitali: string; spitali_id: string | null; grupi: string; afati: string; statusi: StatusiPergjigjes };
 
 export async function pjesemarrjetEMia(perdoruesId: string): Promise<PjesemarrjaIme[]> {
   const sql = getSql();
   const rows = await sql`
-    SELECT k.id::text AS kerkesa_id, k.spitali, k.grupi, k.afati, pg.statusi
+    SELECT k.id::text AS kerkesa_id, k.spitali, k.spitali_id, k.grupi, k.afati, pg.statusi
     FROM pergjigjet pg JOIN kerkesat k ON k.id = pg.kerkesa_id
     WHERE pg.dhuruesi_id = ${perdoruesId} AND pg.statusi <> 'anuluar'
     ORDER BY pg.krijuar_ne DESC LIMIT 10`;

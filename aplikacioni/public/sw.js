@@ -6,7 +6,7 @@
 //    nëse faqja s'është hapur kurrë, shfaqet faqja kryesore e ruajtur ose /offline.html.
 //  - CSS/JS/ikonat ruhen që kopja të shfaqet njësoj si online.
 // Kopjet personale fshihen kur përdoruesi del nga llogaria (shih Hyrja.tsx).
-const PUBLIKE = "dhurogjak-public-v3";
+const PUBLIKE = "dhurogjak-public-v4";
 const FAQET = "dhurogjak-faqet-v1";
 const API = "/api/kerkesat";
 const SHELL = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -126,7 +126,7 @@ self.addEventListener("push", (event) => {
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
   const title = data.title || "DhuroGjak";
   event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || "Ka një kërkesë të re për gjak afër teje.",
+    body: data.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     tag: data.tag || "dhurogjak",

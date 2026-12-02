@@ -4,20 +4,22 @@
 export type Qendra = {
   id: string;
   emri: string;
+  emri_en: string;
   qyteti: string;
   adresa: string;
+  adresa_en: string;
   lat: number;
   lng: number;
 };
 
 export const QENDRAT: readonly Qendra[] = [
-  { id: "qktgj", emri: "Qendra Kombëtare e Transfuzionit të Gjakut", qyteti: "Prishtinë", adresa: "Kompleksi i QKUK-së, Prishtinë", lat: 42.6489, lng: 21.1566 },
-  { id: "peje", emri: "Spitali Rajonal Pejë — Transfuzioni", qyteti: "Pejë", adresa: "Spitali Rajonal, Pejë", lat: 42.6593, lng: 20.2887 },
-  { id: "prizren", emri: "Spitali Rajonal Prizren — Transfuzioni", qyteti: "Prizren", adresa: "Spitali Rajonal, Prizren", lat: 42.2153, lng: 20.7361 },
-  { id: "gjakove", emri: "Spitali Rajonal Gjakovë — Transfuzioni", qyteti: "Gjakovë", adresa: "Spitali Rajonal, Gjakovë", lat: 42.3803, lng: 20.4309 },
-  { id: "gjilan", emri: "Spitali Rajonal Gjilan — Transfuzioni", qyteti: "Gjilan", adresa: "Spitali Rajonal, Gjilan", lat: 42.4636, lng: 21.4694 },
-  { id: "ferizaj", emri: "Spitali Rajonal Ferizaj — Transfuzioni", qyteti: "Ferizaj", adresa: "Spitali Rajonal, Ferizaj", lat: 42.3707, lng: 21.1553 },
-  { id: "mitrovice", emri: "Spitali Rajonal Mitrovicë — Transfuzioni", qyteti: "Mitrovicë", adresa: "Spitali Rajonal, Mitrovicë", lat: 42.8833, lng: 20.8667 },
+  { id: "qktgj", emri: "Qendra Kombëtare e Transfuzionit të Gjakut", emri_en: "National Blood Transfusion Centre", qyteti: "Prishtinë", adresa: "Kompleksi i QKUK-së, Prishtinë", adresa_en: "UCCK complex, Prishtina", lat: 42.6489, lng: 21.1566 },
+  { id: "peje", emri: "Spitali Rajonal Pejë — Transfuzioni", emri_en: "Peja Regional Hospital — Transfusion", qyteti: "Pejë", adresa: "Spitali Rajonal, Pejë", adresa_en: "Regional Hospital, Peja", lat: 42.6593, lng: 20.2887 },
+  { id: "prizren", emri: "Spitali Rajonal Prizren — Transfuzioni", emri_en: "Prizren Regional Hospital — Transfusion", qyteti: "Prizren", adresa: "Spitali Rajonal, Prizren", adresa_en: "Regional Hospital, Prizren", lat: 42.2153, lng: 20.7361 },
+  { id: "gjakove", emri: "Spitali Rajonal Gjakovë — Transfuzioni", emri_en: "Gjakova Regional Hospital — Transfusion", qyteti: "Gjakovë", adresa: "Spitali Rajonal, Gjakovë", adresa_en: "Regional Hospital, Gjakova", lat: 42.3803, lng: 20.4309 },
+  { id: "gjilan", emri: "Spitali Rajonal Gjilan — Transfuzioni", emri_en: "Gjilan Regional Hospital — Transfusion", qyteti: "Gjilan", adresa: "Spitali Rajonal, Gjilan", adresa_en: "Regional Hospital, Gjilan", lat: 42.4636, lng: 21.4694 },
+  { id: "ferizaj", emri: "Spitali Rajonal Ferizaj — Transfuzioni", emri_en: "Ferizaj Regional Hospital — Transfusion", qyteti: "Ferizaj", adresa: "Spitali Rajonal, Ferizaj", adresa_en: "Regional Hospital, Ferizaj", lat: 42.3707, lng: 21.1553 },
+  { id: "mitrovice", emri: "Spitali Rajonal Mitrovicë — Transfuzioni", emri_en: "Mitrovica Regional Hospital — Transfusion", qyteti: "Mitrovicë", adresa: "Spitali Rajonal, Mitrovicë", adresa_en: "Regional Hospital, Mitrovica", lat: 42.8833, lng: 20.8667 },
 ];
 
 /** Qendrat e përafërta të qyteteve, për zgjedhjen manuale kur GPS refuzohet. */

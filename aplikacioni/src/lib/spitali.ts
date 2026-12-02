@@ -3,8 +3,7 @@ import { getSql } from "./db";
 import type { Perdorues } from "./lejet";
 import { spitaliIStafit } from "./kerkesat";
 import { njofto, njoftoDhuruesitEPerputhshem, njoftoStafin } from "./njoftimet";
-import { ARSYET_E_RAPORTIMIT, ARSYET_E_REFUZIMIT, KUFIRI_RAPORTIMEVE, type ArsyeRaportimi, type ArsyeRefuzimi, type Roli } from "./verifikimi";
-import { dozat, formatoAfatin } from "./format";
+import { KUFIRI_RAPORTIMEVE, type ArsyeRaportimi, type ArsyeRefuzimi, type Roli } from "./verifikimi";
 import type { GrupGjaku } from "./gjaku";
 
 const ID = /^\d{1,12}$/;
@@ -13,6 +12,7 @@ export type KerkesePerStafin = {
   id: string;
   grupi: GrupGjaku;
   spitali: string;
+  spitali_id: string | null;
   qyteti: string;
   dozat: number;
   afati: string;
@@ -34,7 +34,7 @@ export async function kerkesatPerStafin(p: Perdorues) {
   if (p.roli !== "spital" && p.roli !== "admin") return { nePritje: [], teRaportuara: [], aktive: [] };
   const sql = getSql();
   const rows = await sql`
-    SELECT k.id::text AS id, k.grupi, k.spitali, k.qyteti, k.dozat, k.afati, k.pershkrimi, k.urgjente, k.statusi, k.pezulluar,
+    SELECT k.id::text AS id, k.grupi, k.spitali, k.spitali_id, k.qyteti, k.dozat, k.afati, k.pershkrimi, k.urgjente, k.statusi, k.pezulluar,
            u.emri AS kerkuesi, k.telefoni_kontaktit AS telefoni, k.krijuar_ne,
            (SELECT COUNT(*) FROM raportimet r WHERE r.kerkesa_id = k.id AND NOT r.shqyrtuar)::int AS raportime
     FROM kerkesat k LEFT JOIN perdoruesit u ON u.id = k.krijuar_nga
@@ -77,18 +77,18 @@ export async function verifikoKerkesen(p: Perdorues, id: string): Promise<number
     UPDATE kerkesat SET statusi = 'aktive', verifikuar_nga = ${p.id}, verifikuar_ne = NOW()
     WHERE id = ${id} AND statusi = 'ne_verifikim' AND afati > NOW()
       AND (${p.roli === "admin"} OR spitali_id = ${spitaliIStafit(p)})
-    RETURNING id::text AS id, grupi, qyteti, spitali, dozat, afati, urgjente, krijuar_nga`;
+    RETURNING id::text AS id, grupi, qyteti, spitali, spitali_id, dozat, afati, urgjente, krijuar_nga`;
   const k = rows[0];
   if (!k) return null;
   const afati = new Date(k.afati as string).toISOString();
   if (k.krijuar_nga) {
     await njofto(String(k.krijuar_nga), id, "kerkesa_u_verifikua",
-      `${k.spitali} e konfirmoi kërkesën tënde për ${k.grupi}. Dhuruesit e përputhshëm po njoftohen.`,
-      "✅ Kërkesa u verifikua").catch(() => {});
+      { spitali_id: k.spitali_id ? String(k.spitali_id) : null, spitali: String(k.spitali), grupi: String(k.grupi) }).catch(() => {});
   }
   try {
     return await njoftoDhuruesitEPerputhshem({
-      id, grupi: k.grupi as GrupGjaku, qyteti: String(k.qyteti), spitali: String(k.spitali), dozat: Number(k.dozat),
+      id, grupi: k.grupi as GrupGjaku, qyteti: String(k.qyteti), spitali: String(k.spitali),
+      spitali_id: k.spitali_id ? String(k.spitali_id) : null, dozat: Number(k.dozat),
       afati, urgjente: Boolean(k.urgjente), krijuar_nga: String(k.krijuar_nga ?? ""),
     });
   } catch {
@@ -99,16 +99,17 @@ export async function verifikoKerkesen(p: Perdorues, id: string): Promise<number
 export async function refuzoKerkesen(p: Perdorues, id: string, arsyeja: ArsyeRefuzimi): Promise<boolean> {
   if (!ID.test(id)) return false;
   const sql = getSql();
-  const teksti = ARSYET_E_REFUZIMIT[arsyeja];
+  // Ruhet kodi i arsyes; teksti shfaqet në gjuhën e lexuesit.
   const rows = await sql`
-    UPDATE kerkesat SET statusi = 'refuzuar', arsyeja_refuzimit = ${teksti}
+    UPDATE kerkesat SET statusi = 'refuzuar', arsyeja_refuzimit = ${arsyeja}
     WHERE id = ${id} AND statusi = 'ne_verifikim'
       AND (${p.roli === "admin"} OR spitali_id = ${spitaliIStafit(p)})
-    RETURNING krijuar_nga, spitali, grupi`;
+    RETURNING krijuar_nga, spitali, spitali_id, grupi`;
   if (rows.length !== 1) return false;
   if (rows[0].krijuar_nga) {
-    await njofto(String(rows[0].krijuar_nga), id, "kerkesa_u_refuzua",
-      `${rows[0].spitali} nuk e konfirmoi kërkesën për ${rows[0].grupi}: ${teksti}`, "Kërkesa nuk u verifikua").catch(() => {});
+    await njofto(String(rows[0].krijuar_nga), id, "kerkesa_u_refuzua", {
+      spitali_id: rows[0].spitali_id ? String(rows[0].spitali_id) : null, spitali: String(rows[0].spitali), grupi: String(rows[0].grupi), arsyeja,
+    }).catch(() => {});
   }
   return true;
 }
@@ -138,11 +139,10 @@ export async function raportoKerkesen(p: Perdorues, id: string, arsyeja: ArsyeRa
     RETURNING spitali_id, spitali, grupi`;
   const [k] = pezulluar.length ? pezulluar : await sql`SELECT spitali_id, spitali, grupi FROM kerkesat WHERE id = ${id}`;
   if (k) {
-    await njoftoStafin(k.spitali_id ? String(k.spitali_id) : null, id, "kerkesa_u_raportua",
-      pezulluar.length
-        ? `Kërkesa për ${k.grupi} në ${k.spitali} u pezullua pas ${KUFIRI_RAPORTIMEVE} raportimeve. Shqyrtoje.`
-        : `Kërkesa për ${k.grupi} në ${k.spitali} u raportua: ${ARSYET_E_RAPORTIMIT[arsyeja]}.`,
-      "⚠️ Kërkesë e raportuar").catch(() => {});
+    await njoftoStafin(k.spitali_id ? String(k.spitali_id) : null, id, "kerkesa_u_raportua", {
+      spitali_id: k.spitali_id ? String(k.spitali_id) : null, spitali: String(k.spitali), grupi: String(k.grupi),
+      pezulluar: pezulluar.length > 0, arsyeja, kufiri: KUFIRI_RAPORTIMEVE,
+    }).catch(() => {});
   }
   return "ok";
 }
@@ -163,15 +163,15 @@ export async function shqyrtoRaportimet(p: Perdorues, id: string, vendimi: "rikt
 
 // ---- Administrimi i roleve (vetëm admini) ----
 
-export type PerdoruesPerAdmin = { id: string; emri: string; qyteti: string | null; roli: Roli; spitali_id: string | null };
+export type PerdoruesPerAdmin = { id: string; emri: string; email: string | null; qyteti: string | null; roli: Roli; spitali_id: string | null };
 
 export async function listaEPerdoruesve(p: Perdorues, kerko: string): Promise<PerdoruesPerAdmin[]> {
   if (p.roli !== "admin") return [];
   const sql = getSql();
   const q = `%${kerko.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const rows = await sql`
-    SELECT id, emri, qyteti, roli, spitali_id FROM perdoruesit
-    WHERE emri ILIKE ${q} OR id ILIKE ${q}
+    SELECT id, emri, email, qyteti, roli, spitali_id FROM perdoruesit
+    WHERE emri ILIKE ${q} OR id ILIKE ${q} OR email ILIKE ${q}
     ORDER BY (roli <> 'perdorues') DESC, krijuar_ne DESC LIMIT 50`;
   return rows as PerdoruesPerAdmin[];
 }
@@ -186,7 +186,3 @@ export async function caktoRolin(p: Perdorues, id: string, roli: Roli, spitaliId
   return rows.length === 1;
 }
 
-/** Teksti i shkurtër i kërkesës për panelin. */
-export function permbledhja(k: Pick<KerkesePerStafin, "grupi" | "dozat" | "afati">) {
-  return `${k.grupi} · ${dozat(k.dozat)} · ${formatoAfatin(k.afati)}`;
-}

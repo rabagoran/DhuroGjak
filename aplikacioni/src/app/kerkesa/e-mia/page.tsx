@@ -5,46 +5,49 @@ import { perdoruesiIm, type Perdorues } from "@/lib/lejet";
 import { kerkesatEMia, type Kerkese } from "@/lib/kerkesat";
 import { dozat, formatoAfatin } from "@/lib/format";
 import GabimDB from "@/components/GabimDB";
+import { fjalori, gjuhaIme } from "@/i18n/server";
+import { emriSpitalit } from "@/i18n/emrat";
 
-export const metadata: Metadata = { title: "Kërkesat e mia" };
 export const dynamic = "force-dynamic";
 
-const STATUSI: Record<string, { teksti: string; klasa: string }> = {
-  ne_verifikim: { teksti: "Në verifikim", klasa: "pill-wait" },
-  aktive: { teksti: "Aktive", klasa: "pill-ok" },
-  refuzuar: { teksti: "Refuzuar", klasa: "pill-urgent" },
-  perfunduar: { teksti: "Përfunduar", klasa: "pill-ok" },
-  anuluar: { teksti: "Anuluar", klasa: "pill-off" },
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await fjalori()).meta.eMia };
+}
+
+const KLASA: Record<string, string> = {
+  ne_verifikim: "pill-wait", aktive: "pill-ok", refuzuar: "pill-urgent", perfunduar: "pill-ok", anuluar: "pill-off",
 };
 
 export default async function KerkesatEMia() {
+  const t = await fjalori();
+  const g = await gjuhaIme();
   let p: Perdorues | null;
   let kerkesat: Kerkese[] = [];
   try {
     p = await perdoruesiIm();
     if (p) kerkesat = await kerkesatEMia(p.id);
   } catch {
-    return <main><h1>Kërkesat e mia</h1><GabimDB provo="/kerkesa/e-mia" /></main>;
+    return <main><h1>{t.eMia.titulli}</h1><GabimDB provo="/kerkesa/e-mia" /></main>;
   }
   if (!p) redirect("/hyrja?callbackUrl=/kerkesa/e-mia");
 
   return (
     <main className="stack">
       <div className="page-head">
-        <h1>Kërkesat e mia</h1>
-        <Link className="btn btn-small" href="/kerkesa/e-re">+ Kërkesë e re</Link>
+        <h1>{t.eMia.titulli}</h1>
+        <Link className="btn btn-small" href="/kerkesa/e-re">+ {t.eMia.eRe}</Link>
       </div>
       {kerkesat.length === 0 ? (
-        <div className="card empty"><p>Nuk ke postuar asnjë kërkesë.</p></div>
+        <div className="card empty"><p>{t.eMia.asnje}</p></div>
       ) : kerkesat.map((k) => (
         <Link key={k.id} href={`/kerkesa/${k.id}`} className="card notif">
           <div className="request-head" style={{ marginBottom: 0 }}>
             <span className="blood-badge">{k.grupi}</span>
             <div>
-              <h2>{k.spitali}</h2>
-              <p className="muted small">{k.pranuar} nga {dozat(k.dozat)} · {formatoAfatin(k.afati)}</p>
+              <h2>{emriSpitalit(k.spitali_id, k.spitali, g)}</h2>
+              <p className="muted small">{t.eMia.pranuar(k.pranuar, dozat(k.dozat, g))} · {formatoAfatin(k.afati, g)}</p>
             </div>
-            <span className={`pill ${STATUSI[k.statusi].klasa}`}>{STATUSI[k.statusi].teksti}</span>
+            <span className={`pill ${KLASA[k.statusi]}`}>{t.eMia.statuset[k.statusi]}</span>
           </div>
         </Link>
       ))}

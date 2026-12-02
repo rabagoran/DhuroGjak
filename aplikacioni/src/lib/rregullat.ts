@@ -49,14 +49,3 @@ export function vendosPergjigjen(
   return "ok";
 }
 
-export const MESAZHET_E_VENDIMIT: Record<VendimPergjigjeje, string> = {
-  ok: "Faleminderit! Kërkuesi u njoftua që po vjen.",
-  hyr: "Hyr në llogari për të shtypur “Do të shkoj”.",
-  profili: "Plotëso profilin e dhuruesit (grupi, gjinia, qyteti, telefoni) para se të pranosh.",
-  pronar: "Kjo është kërkesa jote.",
-  mbyllur: "Kjo kërkesë nuk është më aktive.",
-  plot: "Dozat janë mbuluar tashmë. Faleminderit gjithsesi!",
-  grupi: "Grupi yt i gjakut nuk përputhet me këtë kërkesë.",
-  bllokuar: "Nuk ka kaluar ende koha e pritjes nga dhurimi yt i fundit.",
-  ekziston: "Ke pranuar tashmë këtë kërkesë.",
-};

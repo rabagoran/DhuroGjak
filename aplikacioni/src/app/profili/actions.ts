@@ -4,6 +4,9 @@ import { perdoruesiIm } from "@/lib/lejet";
 import { validoProfilin } from "@/lib/validimi";
 import { getSql } from "@/lib/db";
 
+
+
+/** `mesazh` dhe vlerat e `gabimet` janë kode të fjalorit (src/i18n), jo tekst. */
 export type GjendjaFormes = { ok: boolean; mesazh: string; gabimet?: Record<string, string>; vlerat?: Record<string, string> };
 
 const vlerat = (f: FormData) => Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)]));
@@ -11,9 +14,9 @@ const vlerat = (f: FormData) => Object.fromEntries([...f.entries()].map(([k, v])
 export async function ruajProfilin(_: GjendjaFormes, formData: FormData): Promise<GjendjaFormes> {
   try {
     const p = await perdoruesiIm();
-    if (!p) return { ok: false, mesazh: "Hyr në llogari para se të ruash profilin." };
+    if (!p) return { ok: false, mesazh: "hyrPerProfil" };
     const r = validoProfilin(formData);
-    if (!r.ok) return { ok: false, mesazh: "Kontrollo fushat e shënuara.", gabimet: r.gabimet, vlerat: vlerat(formData) };
+    if (!r.ok) return { ok: false, mesazh: "kontrolloFushat", gabimet: r.gabimet, vlerat: vlerat(formData) };
     const v = r.vlera;
     const sql = getSql();
     // ID merret nga sesioni në server, jo nga formulari.
@@ -22,8 +25,8 @@ export async function ruajProfilin(_: GjendjaFormes, formData: FormData): Promis
         grupi = ${v.grupi}, dhurimi_fundit = ${v.dhurimi_fundit}, njoftimet = ${v.njoftimet}
       WHERE id = ${p.id}`;
     revalidatePath("/profili");
-    return { ok: true, mesazh: "Profili u ruajt. Faleminderit që je dhurues! ❤" };
+    return { ok: true, mesazh: "profiliURuajt" };
   } catch {
-    return { ok: false, mesazh: "Nuk u lidhëm me databazën. Provo përsëri.", vlerat: vlerat(formData) };
+    return { ok: false, mesazh: "db", vlerat: vlerat(formData) };
   }
 }

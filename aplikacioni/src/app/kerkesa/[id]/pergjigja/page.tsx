@@ -5,12 +5,18 @@ import { perdoruesiIm } from "@/lib/lejet";
 import { kontaktiPerDhuruesin } from "@/lib/pergjigjet";
 import { formatoAfatin } from "@/lib/format";
 import GabimDB from "@/components/GabimDB";
+import { IkonaKontroll, IkonaTelefon, IkonaVendi } from "@/components/Ikonat";
+import { fjalori, gjuhaIme } from "@/i18n/server";
+import { emriQytetit, emriSpitalit } from "@/i18n/emrat";
 
 export const dynamic = "force-dynamic";
 
-/** Ekrani “Pranuar · në pritje” — vetëm për dhuruesin që ka pranuar. */
+/** Ekrani pas konfirmimit — vetëm për dhuruesin që ka konfirmuar. */
 export default async function Pergjigja({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const t = await fjalori();
+  const g = await gjuhaIme();
+  const x = t.pergjigja;
   let kerkesa: Kerkese | undefined;
   let emri = "";
   let kontakti: { emri: string; telefoni: string } | null = null;
@@ -29,19 +35,19 @@ export default async function Pergjigja({ params }: { params: Promise<{ id: stri
 
   return (
     <main>
-      <Link href={`/kerkesa/${id}`} className="link-arrow">← Kthehu te detajet</Link>
+      <Link href={`/kerkesa/${id}`} className="link-arrow">← {x.kthehu}</Link>
       <section className="card stack" style={{ textAlign: "center" }}>
-        <p className="big-emoji" style={{ fontSize: 52, margin: 0 }}>✅</p>
-        <h1>Faleminderit, {emri}!</h1>
-        <p>Kërkuesi u njoftua që po vjen.</p>
+        <IkonaKontroll className="success-icon" />
+        <h1>{x.faleminderit(emri)}</h1>
+        <p>{x.njoftuar}</p>
         <div className="card" style={{ textAlign: "left" }}>
-          <p><strong>{kerkesa.spitali}</strong> · {kerkesa.qyteti}</p>
-          <p className="muted">Grupi {kerkesa.grupi} · {formatoAfatin(kerkesa.afati)}</p>
-          <p>Kontakti: {kontakti.emri}</p>
-          <p><a className="btn btn-block" href={`tel:${kontakti.telefoni}`}>📞 Telefono {kontakti.telefoni}</a></p>
+          <p><strong>{emriSpitalit(kerkesa.spitali_id, kerkesa.spitali, g)}</strong> · {emriQytetit(kerkesa.qyteti, g)}</p>
+          <p className="muted">{x.grupi(kerkesa.grupi)} · {formatoAfatin(kerkesa.afati, g)}</p>
+          <p>{x.kontakti(kontakti.emri)}</p>
+          <p><a className="btn btn-block" href={`tel:${kontakti.telefoni}`}><IkonaTelefon className="btn-icon" /> {x.telefono(kontakti.telefoni)}</a></p>
         </div>
-        <p className="muted small">Merr me vete letërnjoftimin. Pas dhurimit, kërkuesi e konfirmon dhe ti bllokohesh automatikisht 3 muaj (meshkujt) ose 4 muaj (femrat), që të mos marrësh njoftime.</p>
-        <Link href="/qendrat" className="link-arrow" style={{ justifyContent: "center" }}>📍 Gjej qendrën e transfuzionit</Link>
+        <p className="muted small">{x.udhezim}</p>
+        <Link href="/qendrat" className="link-arrow" style={{ justifyContent: "center" }}><IkonaVendi className="btn-icon" /> {x.qendra}</Link>
       </section>
     </main>
   );

@@ -1,17 +1,20 @@
 import type { MetadataRoute } from "next";
+import { fjalori } from "@/i18n/server";
 
-export default function manifest(): MetadataRoute.Manifest {
+/** Manifesti i PWA-së, në gjuhën e zgjedhur nga vizitori. */
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const t = await fjalori();
   return {
-    name: "DhuroGjak — Dhuro gjak, shpëto jetë",
+    name: `DhuroGjak — ${t.brand.slogan}`,
     short_name: "DhuroGjak",
-    description: "Lidh pacientët që kanë nevojë për gjak me dhuruesit e përputhshëm afër tyre.",
-    lang: "sq",
+    description: t.meta.pershkrimi,
+    lang: t.kodi,
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",
-    theme_color: "#0e6474",
+    theme_color: "#ffffff",
     categories: ["health", "medical", "social"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

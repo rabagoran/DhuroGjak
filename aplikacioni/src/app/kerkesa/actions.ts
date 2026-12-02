@@ -3,15 +3,16 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { perdoruesiIm } from "@/lib/lejet";
 import { validoKerkesen } from "@/lib/validimi";
-import { krijoKerkesen, ndryshoStatusin, gjejKerkesen, arsyejaEKufizimit } from "@/lib/kerkesat";
+import { krijoKerkesen, ndryshoStatusin, gjejKerkesen, arsyejaEKufizimit, KUFIRI_AKTIVE, KUFIRI_DITOR } from "@/lib/kerkesat";
 import { pergjigjuNeKerkese, anuloPergjigjen, konfirmoDhurimin, kontaktiPerDhuruesin } from "@/lib/pergjigjet";
 import type { VendimPergjigjeje } from "@/lib/rregullat";
 import { njoftoDhuruesitEPerputhshem, njoftoStafin } from "@/lib/njoftimet";
 import { statusiFillestar, eshteArsyeRaportimi } from "@/lib/verifikimi";
 import { raportoKerkesen } from "@/lib/spitali";
-import { dozat, formatoAfatin } from "@/lib/format";
 
-export type GjendjaKerkeses = { ok: boolean; mesazh: string; gabimet?: Record<string, string>; vlerat?: Record<string, string> };
+/** `mesazh` dhe vlerat e `gabimet` janë kode të fjalorit (src/i18n), jo tekst. */
+export type GjendjaKerkeses = { ok: boolean; mesazh: string; n?: number; gabimet?: Record<string, string>; vlerat?: Record<string, string> };
+
 
 const vlerat = (f: FormData) => Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)]));
 
@@ -21,11 +22,14 @@ export async function postoKerkesen(_: GjendjaKerkeses, formData: FormData): Pro
   let statusi: "aktive" | "ne_verifikim";
   try {
     const p = await perdoruesiIm();
-    if (!p) return { ok: false, mesazh: "Hyr në llogari para se të postosh kërkesë.", vlerat: vlerat(formData) };
+    if (!p) return { ok: false, mesazh: "hyrPerKerkese", vlerat: vlerat(formData) };
     const r = validoKerkesen(formData);
-    if (!r.ok) return { ok: false, mesazh: "Kontrollo fushat e shënuara.", gabimet: r.gabimet, vlerat: vlerat(formData) };
+    if (!r.ok) return { ok: false, mesazh: "kontrolloFushat", gabimet: r.gabimet, vlerat: vlerat(formData) };
     const kufizimi = p.roli === "perdorues" ? await arsyejaEKufizimit(p.id) : null;
-    if (kufizimi) return { ok: false, mesazh: kufizimi, vlerat: vlerat(formData) };
+    if (kufizimi) {
+      const aktive = kufizimi === "aktive";
+      return { ok: false, mesazh: aktive ? "kufiriAktive" : "kufiriDitor", n: aktive ? KUFIRI_AKTIVE : KUFIRI_DITOR, vlerat: vlerat(formData) };
+    }
     // Verifikimi: vetëm stafi i po atij spitali poston direkt. Të tjerët presin konfirmimin e spitalit
     // dhe asnjë dhurues nuk njoftohet para tij (mbrojtje nga kërkesat e rreme).
     statusi = statusiFillestar(p, r.vlera.spitali_id);
@@ -36,12 +40,11 @@ export async function postoKerkesen(_: GjendjaKerkeses, formData: FormData): Pro
       } else {
         const v = r.vlera;
         await njoftoStafin(v.spitali_id, id, "verifikim_i_ri",
-          `${v.urgjente ? "URGJENTE: " : ""}Kërkesë e re për verifikim: ${v.grupi}, ${dozat(v.dozat)}, ${formatoAfatin(v.afati)}. Konfirmoje me telefon.`,
-          "🏥 Kërkesë në pritje të verifikimit");
+          { urgjente: v.urgjente, grupi: v.grupi, spitali_id: v.spitali_id, spitali: v.spitali, dozat: v.dozat, afati: v.afati });
       }
     } catch { njoftuar = -1; }
   } catch {
-    return { ok: false, mesazh: "Nuk u lidhëm me databazën. Kërkesa nuk u postua.", vlerat: vlerat(formData) };
+    return { ok: false, mesazh: "kerkesaNukUPostua", vlerat: vlerat(formData) };
   }
   revalidatePath("/");
   if (statusi === "ne_verifikim") redirect(`/kerkesa/${id}?m=ne-verifikim`);

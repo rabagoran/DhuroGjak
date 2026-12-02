@@ -10,6 +10,6 @@ export async function GET() {
       ({ id, grupi, spitali, qyteti, dozat, afati, urgjente, pranuar }));
     return Response.json({ kerkesat }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return Response.json({ error: "Lista nuk mund të lexohet tani." }, { status: 503 });
+    return Response.json({ error: "db_unavailable" }, { status: 503 });
   }
 }

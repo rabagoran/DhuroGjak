@@ -65,15 +65,16 @@ export async function kerkesatEMia(perdoruesId: string): Promise<Kerkese[]> {
 export const KUFIRI_AKTIVE = 3;
 export const KUFIRI_DITOR = 5;
 
-export async function arsyejaEKufizimit(perdoruesId: string): Promise<string | null> {
+/** Kthen kufirin e kaluar ("aktive" ose "ditore") ose null. Teksti: fjalori, mesazhe.kufiri*. */
+export async function arsyejaEKufizimit(perdoruesId: string): Promise<"aktive" | "ditore" | null> {
   const sql = getSql();
   const [r] = await sql`
     SELECT
       COUNT(*) FILTER (WHERE statusi IN ('aktive', 'ne_verifikim') AND afati > NOW())::int AS aktive,
       COUNT(*) FILTER (WHERE krijuar_ne > NOW() - INTERVAL '24 hours')::int AS ditore
     FROM kerkesat WHERE krijuar_nga = ${perdoruesId}`;
-  if (Number(r.aktive) >= KUFIRI_AKTIVE) return `Ke ${KUFIRI_AKTIVE} kërkesa të hapura. Mbyll njërën para se të postosh tjetër.`;
-  if (Number(r.ditore) >= KUFIRI_DITOR) return `Ke arritur kufirin prej ${KUFIRI_DITOR} kërkesash në 24 orë. Provo më vonë.`;
+  if (Number(r.aktive) >= KUFIRI_AKTIVE) return "aktive";
+  if (Number(r.ditore) >= KUFIRI_DITOR) return "ditore";
   return null;
 }
 

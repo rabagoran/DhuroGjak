@@ -3,11 +3,14 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { doTeShkojOptimist } from "@/app/kerkesa/actions";
-import { MESAZHET_E_VENDIMIT } from "@/lib/rregullat";
 import Progresi from "@/components/Progresi";
+import { useT } from "@/i18n/klient";
+import type { Fjalor } from "@/i18n";
+
+type Vendim = keyof Fjalor["vendimet"];
 
 /**
- * Java 9 — UI optimiste:
+ * UI optimiste:
  * 1. klikimi rrit menjëherë numëruesin dhe tregon “Po dërgohet…”;
  * 2. serveri e ruan në Neon (UNIQUE parandalon dyfishimin);
  * 3. në gabim, numëruesi kthehet si ishte dhe shfaqet “Provo përsëri”.
@@ -15,15 +18,15 @@ import Progresi from "@/components/Progresi";
 export default function DoTeShkoj({ kerkesaId, pranuar, dozat, kaHyre }: {
   kerkesaId: string; pranuar: number; dozat: number; kaHyre: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [numri, setNumri] = useState(pranuar);
   const [gjendja, setGjendja] = useState<"gati" | "duke" | "ok" | "gabim">("gati");
-  const [mesazhi, setMesazhi] = useState("");
+  const [vendimi, setVendimi] = useState<Vendim | null>(null);
   const [kontakti, setKontakti] = useState<{ emri: string; telefoni: string } | null>(null);
   const [, startTransition] = useTransition();
 
-  // Java 10: kur polling-u sjell numër të ri nga serveri, përditëso (përveç gjatë dërgimit).
-  // Modeli “përshtat gjendjen gjatë render-it” i React (pa useEffect, pa render të dyfishtë).
+  // Kur polling-u sjell numër të ri nga serveri, përditëso (përveç gjatë dërgimit).
   const [pranuarIFundit, setPranuarIFundit] = useState(pranuar);
   if (pranuar !== pranuarIFundit) {
     setPranuarIFundit(pranuar);
@@ -36,19 +39,19 @@ export default function DoTeShkoj({ kerkesaId, pranuar, dozat, kaHyre }: {
     const numriPara = numri;
     setNumri((n) => n + 1);
     setGjendja("duke");
-    setMesazhi("Po dërgohet…");
+    setVendimi(null);
     startTransition(async () => {
       const r = await doTeShkojOptimist(kerkesaId);
       if (r.ok) {
         setNumri(r.pranuar);
         setKontakti(r.kontakti);
         setGjendja("ok");
-        setMesazhi(MESAZHET_E_VENDIMIT.ok);
+        setVendimi("ok");
         router.refresh();
       } else {
         setNumri(numriPara); // rikthimi
         setGjendja("gabim");
-        setMesazhi(r.vendimi === "databaza" ? "Nuk u ruajt. Kontrollo internetin dhe provo përsëri." : MESAZHET_E_VENDIMIT[r.vendimi]);
+        setVendimi(r.vendimi);
       }
     });
   }
@@ -58,17 +61,17 @@ export default function DoTeShkoj({ kerkesaId, pranuar, dozat, kaHyre }: {
       <Progresi pranuar={numri} dozat={dozat} />
       {gjendja === "ok" ? (
         <div className="alert alert-ok" role="status">
-          <p><strong>Ke pranuar këtë kërkesë ✅</strong></p>
-          {kontakti && <p>Kontakti: {kontakti.emri} · <a className="contact" href={`tel:${kontakti.telefoni}`}>{kontakti.telefoni}</a></p>}
-          <Link href={`/kerkesa/${kerkesaId}/pergjigja`}>Shiko udhëzimet →</Link>
+          <p><strong>{t.doTeShkoj.pranuar}</strong></p>
+          {kontakti && <p>{t.doTeShkoj.kontakti(kontakti.emri)} · <a className="contact" href={`tel:${kontakti.telefoni}`}>{kontakti.telefoni}</a></p>}
+          <Link href={`/kerkesa/${kerkesaId}/pergjigja`}>{t.doTeShkoj.udhezimet} →</Link>
         </div>
       ) : (
         <button className="btn btn-block" type="button" onClick={kliko} disabled={gjendja === "duke"} aria-busy={gjendja === "duke"}>
-          {gjendja === "duke" ? "Po dërgohet…" : gjendja === "gabim" ? "↻ Provo përsëri" : "❤ Do të shkoj"}
+          {gjendja === "duke" ? t.doTeShkoj.dergohet : gjendja === "gabim" ? t.doTeShkoj.provo : t.doTeShkoj.butoni}
         </button>
       )}
       <p role={gjendja === "gabim" ? "alert" : "status"} aria-live="polite" className={gjendja === "gabim" ? "alert alert-error" : "hint"}>
-        {mesazhi || "Telefoni i kërkuesit shfaqet vetëm pasi të pranosh."}
+        {gjendja === "duke" ? t.doTeShkoj.dergohet : vendimi ? t.vendimet[vendimi] : t.doTeShkoj.hint}
       </p>
     </div>
   );

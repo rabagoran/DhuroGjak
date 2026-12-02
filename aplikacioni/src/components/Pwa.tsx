@@ -1,17 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/klient";
+import { oraEShkurter } from "@/lib/format";
 
 const FLAMURI = "dhurogjak-rikthyer";
 
-function ora(iso: string | null) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const sot = d.toDateString() === new Date().toDateString();
-  return d.toLocaleString("sq-AL", sot ? { hour: "2-digit", minute: "2-digit", hour12: false }
-    : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
-}
 
 async function serveriPergjigjet() {
   try {
@@ -29,6 +23,7 @@ async function serveriPergjigjet() {
  */
 export default function Pwa() {
   const router = useRouter();
+  const t = useT();
   const [offline, setOffline] = useState(false);
   const [ruajtur, setRuajtur] = useState<string | null>(null);
   const [rikthyer, setRikthyer] = useState(false);
@@ -112,11 +107,11 @@ export default function Pwa() {
   }, [router]);
 
   if (offline) {
-    const koha = ora(ruajtur);
+    const koha = oraEShkurter(ruajtur);
     return (
       <div className="net-status is-offline" role="status" aria-live="polite">
         <span className="net-dot" aria-hidden="true" />
-        Jeni offline{koha ? ` · kopja e ruajtur në ${koha}` : " · po shihni kopjen e fundit të ruajtur"}. Veprimet kërkojnë internet.
+        {t.lidhja.offline(koha)}
       </div>
     );
   }
@@ -124,7 +119,7 @@ export default function Pwa() {
     return (
       <div className="net-status is-online" role="status" aria-live="polite">
         <span className="net-dot" aria-hidden="true" />
-        Jeni përsëri online
+        {t.lidhja.online}
       </div>
     );
   }

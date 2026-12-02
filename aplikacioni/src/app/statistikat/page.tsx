@@ -2,52 +2,58 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { lexoStatistikat, type Statistikat } from "@/lib/statistikat";
 import GabimDB from "@/components/GabimDB";
+import { fjalori } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Statistikat" };
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await fjalori()).meta.statistikat };
+}
+
 export default async function StatistikatFaqe() {
+  const t = await fjalori();
+  const x = t.statistikat;
   let s: Statistikat;
   try { s = await lexoStatistikat(); }
-  catch { return <main><h1>Statistikat</h1><GabimDB provo="/statistikat" /></main>; }
+  catch { return <main><h1>{x.titulli}</h1><GabimDB provo="/statistikat" /></main>; }
 
   const max = Math.max(1, ...s.sipasGrupit.map((g) => g.numri));
-  const muaji = new Date().toLocaleDateString("sq-AL", { month: "long", timeZone: "Europe/Belgrade" });
+  const muaji = new Date().toLocaleDateString(t.locale, { month: "long", timeZone: "Europe/Belgrade" });
 
   return (
     <main className="stack">
       <div>
-        <h1>Statistikat</h1>
-        <p className="muted">Numra agregatë, pa të dhëna personale.</p>
+        <h1>{x.titulli}</h1>
+        <p className="muted">{x.nentitulli}</p>
       </div>
       <section className="card highlight">
-        <p style={{ fontSize: 15, margin: 0 }}>Këtë muaj ({muaji})</p>
-        <p style={{ fontSize: 28, fontWeight: 650, margin: 0, color: "#fff" }}>u ndihmuan {s.pacienteMuaji} pacientë</p>
-        <p style={{ margin: 0 }}>falë {s.dhurimeMuaji} dhurimeve të konfirmuara</p>
+        <p className="highlight-label">{x.keteMuaj(muaji)}</p>
+        <p className="highlight-number">{x.ndihmuan(s.pacienteMuaji)}</p>
+        <p className="highlight-label">{x.fale(s.dhurimeMuaji)}</p>
       </section>
       <div className="stats-row">
-        <div className="stat"><strong>{s.kerkesaAktive}</strong>kërkesa aktive</div>
-        <div className="stat"><strong>{s.dhuruesAktive}</strong>dhurues të regjistruar</div>
-        <div className="stat"><strong>{s.dhurimeGjithsej}</strong>dhurime gjithsej</div>
+        <div className="stat"><strong>{s.kerkesaAktive}</strong>{x.aktive}</div>
+        <div className="stat"><strong>{s.dhuruesAktive}</strong>{x.dhurues}</div>
+        <div className="stat"><strong>{s.dhurimeGjithsej}</strong>{x.gjithsej}</div>
       </div>
       <section className="card stack">
-        <h2>Dhuruesit sipas grupit të gjakut</h2>
+        <h2>{x.sipasGrupit}</h2>
         <div className="bars">
           {s.sipasGrupit.map((g) => (
             <div className="bar-row" key={g.grupi}>
               <strong>{g.grupi}</strong>
-              <div className="bar" role="img" aria-label={`${g.grupi}: ${g.numri} dhurues`}><span style={{ width: `${(g.numri / max) * 100}%` }} /></div>
+              <div className="bar" role="img" aria-label={x.aria(g.grupi, g.numri)}><span style={{ width: `${(g.numri / max) * 100}%` }} /></div>
               <span className="small">{g.numri}</span>
             </div>
           ))}
         </div>
-        <p className="small muted">Grupi O- është dhuruesi universal — çdo dhurues O- vlen shumë në urgjenca.</p>
+        <p className="small muted">{x.oNeg}</p>
       </section>
       <section className="card stack">
-        <h2>Si mbahet DhuroGjak?</h2>
-        <p>Dhurimi i gjakut është <strong>vullnetar dhe falas</strong>, siç e rekomandon Organizata Botërore e Shëndetësisë. Në aplikacion nuk ka pagesa mes përdoruesve.</p>
-        <p className="muted">DhuroGjak është jofitimprurës dhe punon me spitalet, që verifikojnë çdo kërkesë para se të njoftohen dhuruesit.</p>
-        <Link href="/rreth">Më shumë për DhuroGjak →</Link>
+        <h2>{x.siFunksionon}</h2>
+        <p>{x.falas[0]}<strong>{x.falas[1]}</strong>{x.falas[2]}</p>
+        <p className="muted">{x.jofitim}</p>
+        <Link href="/rreth">{x.meShume} →</Link>
       </section>
     </main>
   );
